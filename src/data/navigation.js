@@ -267,7 +267,7 @@ const tree = [
     key: 'architecture', label: 'Architecture & Design', children: [
       { key: 'software-architecture', label: 'Software Architecture', pages: {'layered-architecture': 'Layered Architecture', 'hexagonal-architecture': 'Hexagonal Architecture', 'clean-architecture': 'Clean Architecture', 'modular-monolith': 'Modular Monolith'} },
       { key: 'microservices', label: 'Microservices', contentKey:'architecture/microservices', data: 'content.md', pages: {'architecture-deep-dive': {label: 'Microservice Architecture Deep Dive', contentKey: 'interview-prep/microservices/project-flow/microservice-architecture-deep-dive'}, 'microservice-boundaries': 'Microservice Boundaries', 'api-composition': 'Api Composition', 'data-ownership': 'Data Ownership', 'distributed-transactions': 'Distributed Transactions', 'service-versioning': 'Service Versioning', 'REST and GraphQL': 'REST and GraphQL'} },
-      { key: 'design-patterns', label: 'Design Patterns', pages: {'creational-patterns': 'Creational Patterns', 'structural-patterns': 'Structural Patterns', 'behavioral-patterns': 'Behavioral Patterns', 'enterprise-patterns': 'Enterprise Patterns'} },
+      { key: 'design-patterns', label: 'Design Patterns', /*pages: {'creational-patterns': 'Creational Patterns', 'structural-patterns': 'Structural Patterns', 'behavioral-patterns': 'Behavioral Patterns', 'enterprise-patterns': 'Enterprise Patterns'} */ },
       { key: 'system-design', label: 'System Design', pages: {'capacity-planning': 'Capacity Planning', 'consistency': 'Consistency', 'partitioning': 'Partitioning', 'sharding': 'Sharding', 'disaster-recovery': 'Disaster Recovery'} },
     ],
   },

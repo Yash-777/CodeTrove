@@ -1160,4 +1160,9 @@ A gateway handles **north-south** traffic (clients → system) at the edge. A se
 
 ## References
 
-[microservices.io patterns catalog (Chris Richardson)](https://microservices.io/patterns/index.html) · [Spring Cloud documentation](https://spring.io/projects/spring-cloud) · [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway) · [Resilience4j documentation](https://resilience4j.readme.io/) · [Micrometer Tracing](https://micrometer.io/docs/tracing) · [Spring Framework bean scopes](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html)
+ * [microservices.io patterns catalog (Chris Richardson)](https://microservices.io/patterns/index.html)
+ * [Spring Cloud documentation](https://spring.io/projects/spring-cloud)
+ * [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway)
+ * [Resilience4j documentation](https://resilience4j.readme.io/)
+ * [Micrometer Tracing](https://micrometer.io/docs/tracing)
+ * [Spring Framework bean scopes](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html)
