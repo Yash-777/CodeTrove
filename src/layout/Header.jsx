@@ -21,7 +21,7 @@ import './Header.css';
 const THEME_CYCLE = { light: 'dark', dark: 'system', system: 'light' };
 const THEME_ICON = { light: Sun, dark: Moon, system: Monitor };
 
-export default function Header({ sidebarOpen, onToggleSidebar }) {
+export default function Header({ sidebarOpen, onToggleSidebar, scrollProgress = 0 }) {
   const { user, profile, role, signOutCurrentDevice } = useAuth();
   const { mode, setMode } = useTheme();
   const ThemeIcon = THEME_ICON[mode];
@@ -29,6 +29,19 @@ export default function Header({ sidebarOpen, onToggleSidebar }) {
 
   return (
     <header className="app-header">
+      <div
+        className="app-header__scroll-indicator"
+        role="progressbar"
+        aria-label="Page reading progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={Math.round(scrollProgress)}
+      >
+        <div
+          className="app-header__scroll-progress"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
       <button
         type="button"
         className="app-header__toggle"
