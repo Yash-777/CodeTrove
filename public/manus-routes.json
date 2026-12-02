@@ -36,6 +36,7 @@
     { "path": "/build/tools/network", "title": "Network Tools" },
     { "path": "/build/tools/protocol-explorer", "title": "Protocol Explorer" },
     { "path": "/build/tools/kafka-simulator", "title": "Kafka Cluster Simulator" },
+    { "path": "/build/tools/message-queue-simulator", "title": "Message Queue Simulator" },
     { "path": "/build/projects", "title": "Projects" },
     { "path": "/store/profile", "title": "Profile" },
     { "path": "/store/resume", "title": "Resume" },
