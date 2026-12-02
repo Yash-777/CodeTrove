@@ -1,0 +1,747 @@
+.kafka-page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 1.2rem clamp(0.8rem, 2.5vw, 2rem) 3rem;
+  color: var(--color-text, #18304f);
+}
+
+.kafka-page__hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0.6rem 0 1.2rem;
+}
+
+.kafka-page__hero h1 {
+  margin: 0.35rem 0 0.5rem;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: -0.045em;
+}
+
+.kafka-page__hero p {
+  max-width: 780px;
+  margin: 0;
+  color: var(--color-muted, #64748b);
+  line-height: 1.6;
+}
+
+.kafka-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--color-accent, #2563eb);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.kafka-page__hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 11px;
+  color: var(--color-accent, #2563eb);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.kafka-page__hero-badge small {
+  color: var(--color-muted, #64748b);
+  font-size: 0.67rem;
+  font-weight: 500;
+}
+
+.kafka-summary {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.kafka-summary > div {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 9px;
+  background: var(--color-paper, #fff);
+}
+
+.kafka-summary span {
+  display: block;
+  color: var(--color-muted, #64748b);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.kafka-summary strong {
+  display: block;
+  margin-top: 0.28rem;
+  font-size: 1rem;
+}
+
+.kafka-summary strong.is-live {
+  color: #16a34a;
+}
+
+.kafka-canvas-card,
+.kafka-log,
+.kafka-notes {
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 14px;
+  background: var(--color-paper, #fff);
+}
+
+.kafka-canvas-toolbar,
+.kafka-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--color-border, #d7e0ea);
+}
+
+.kafka-canvas-toolbar h2,
+.kafka-section-heading h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.15rem;
+}
+
+.kafka-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kafka-toolbar-actions button,
+.kafka-icon-button,
+.kafka-primary-button,
+.kafka-secondary-button,
+.kafka-add-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.1rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 7px;
+  background: var(--color-bg, #f8fbff);
+  color: var(--color-text, #18304f);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+
+.kafka-toolbar-actions button:hover,
+.kafka-icon-button:hover,
+.kafka-secondary-button:hover,
+.kafka-add-group:hover {
+  border-color: var(--color-accent, #2563eb);
+}
+
+.kafka-toolbar-actions button.is-active {
+  border-color: var(--color-accent, #2563eb);
+  background: #eaf2ff;
+  color: var(--color-accent, #2563eb);
+}
+
+.kafka-icon-button {
+  width: 2.1rem;
+  padding: 0;
+}
+
+.kafka-canvas {
+  display: block;
+  width: 100%;
+  height: 440px;
+  background: #f8fbff;
+}
+
+.kafka-flow-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--color-border, #d7e0ea);
+  background: #f8fbff;
+  color: #51657c;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.kafka-flow-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.kafka-flow-legend__hint {
+  margin-left: auto;
+  color: #2563eb;
+}
+
+.kafka-flow-dot {
+  display: inline-block;
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.kafka-flow-dot--producer {
+  background: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+.kafka-flow-dot--consumer {
+  background: #0f8f83;
+  box-shadow: 0 0 0 3px rgba(15, 143, 131, 0.15);
+}
+
+.kafka-canvas-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-border, #d7e0ea);
+  background: #fbfdff;
+}
+
+.kafka-canvas-actions span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  color: var(--color-muted, #64748b);
+  font-size: 0.73rem;
+}
+
+.kafka-primary-button {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.kafka-primary-button:hover {
+  background: #1d4ed8;
+}
+
+.kafka-controls {
+  border-top: 1px solid var(--color-border, #d7e0ea);
+  background: var(--color-paper, #fff);
+}
+
+.kafka-controls > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--color-accent, #2563eb);
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.kafka-controls > summary::-webkit-details-marker,
+.kafka-control-grid > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kafka-controls > summary span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.kafka-controls > summary small {
+  margin-left: auto;
+  color: var(--color-muted, #64748b);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.kafka-control-grid {
+  /* display: flex; */
+  align-items: flex-start;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding: 0 1rem 1rem;
+  scroll-snap-type: x proximity;
+}
+
+.kafka-control-grid > details {
+  flex: 0 0 330px;
+  min-width: 285px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 3px solid var(--color-border, #d7e0ea);
+  border-radius: 10px;
+  /* background: var(--color-bg, #f8fbff); */
+}
+
+.kafka-control-grid > details[open] {
+  flex-basis: 500px;
+}
+
+.kafka-control-grid > details:nth-child(3)[open] {
+  flex-basis: 610px;
+}
+
+.kafka-control-grid > details:nth-child(4)[open] {
+  flex-basis: 360px;
+}
+
+.kafka-control-grid > details > summary {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--color-border, #d7e0ea);
+  cursor: pointer;
+  list-style: none;
+  color: var(--color-text, #18304f);
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.kafka-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  max-height: 390px;
+  overflow: auto;
+  padding: 0.8rem;
+}
+
+.kafka-form-grid label,
+.kafka-group-card__controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--color-muted, #64748b);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.kafka-form-grid input,
+.kafka-form-grid select,
+.kafka-form-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 6px;
+  background: var(--color-paper, #fff);
+  color: var(--color-text, #18304f);
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.kafka-form-grid input:focus,
+.kafka-form-grid select:focus,
+.kafka-form-grid textarea:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.25);
+  border-color: var(--color-accent, #2563eb);
+}
+
+.kafka-form-grid textarea {
+  resize: vertical;
+  font-family: ui-monospace, monospace;
+}
+
+.kafka-range output,
+.kafka-group-card__controls output {
+  align-self: flex-end;
+  color: var(--color-accent, #2563eb);
+  font-size: 0.68rem;
+}
+
+.kafka-range input[type='range'],
+.kafka-group-card__controls input[type='range'] {
+  padding: 0;
+  border: 0;
+  accent-color: var(--color-accent, #2563eb);
+}
+
+.kafka-checkbox {
+  justify-content: center;
+}
+
+.kafka-checkbox input {
+  width: auto;
+}
+
+.kafka-checkbox small {
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.kafka-help {
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.85rem;
+  color: var(--color-muted, #64748b);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.kafka-help code {
+  padding: 0.08rem 0.25rem;
+  border-radius: 4px;
+  background: #eaf2ff;
+  color: #2563eb;
+  font-family: ui-monospace, monospace;
+  font-size: 0.66rem;
+}
+
+.kafka-config-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0 0.8rem 0.85rem;
+  color: var(--color-muted, #64748b);
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.kafka-config-table span {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 6px;
+  background: var(--color-paper, #fff);
+}
+
+.kafka-config-table strong {
+  color: var(--color-text, #18304f);
+}
+
+.kafka-groups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+  padding: 0.8rem;
+}
+
+.kafka-group-card {
+  padding: 0.8rem;
+  border: 1px solid var(--group-color);
+  border-left: 4px solid var(--group-color);
+  border-radius: 9px;
+  background: var(--color-paper, #fff);
+}
+
+.kafka-group-card__heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kafka-group-card__heading strong {
+  display: block;
+  color: var(--group-color);
+  font-size: 0.82rem;
+}
+
+.kafka-group-card__heading small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--color-muted, #64748b);
+  font-size: 0.68rem;
+}
+
+.kafka-group-card__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.kafka-group-card__actions span {
+  color: #16a34a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.kafka-group-card__actions span.is-rebalancing {
+  color: #ea580c;
+}
+
+.kafka-delete-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  border: 1px solid var(--group-color);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--group-color);
+  cursor: pointer;
+}
+
+.kafka-delete-group:hover {
+  background: #f3eefe;
+}
+
+.kafka-group-card__controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(90px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.kafka-group-card__controls input {
+  accent-color: var(--group-color);
+}
+
+.kafka-group-card p {
+  margin: 0.75rem 0 0;
+  color: var(--color-muted, #64748b);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.kafka-add-group {
+  margin: 0 0.8rem 0.2rem;
+  border-style: dashed;
+  color: var(--color-accent, #2563eb);
+}
+
+.kafka-happened {
+  padding: 0.9rem;
+}
+
+.kafka-happened strong {
+  font-size: 0.82rem;
+}
+
+.kafka-happened p {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted, #64748b);
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.kafka-section-heading > span {
+  color: var(--color-muted, #64748b);
+  font-size: 0.72rem;
+}
+
+.kafka-log-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--color-border, #d7e0ea);
+}
+
+.kafka-log-tabs button {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border, #d7e0ea);
+  border-radius: 6px;
+  background: var(--color-bg, #f8fbff);
+  color: var(--color-muted, #64748b);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.kafka-log-tabs button.is-active {
+  border-color: var(--color-accent, #2563eb);
+  color: var(--color-accent, #2563eb);
+}
+
+.kafka-log-tabs small {
+  margin-left: 0.25rem;
+  color: var(--color-muted, #64748b);
+}
+
+.kafka-table-wrap {
+  overflow: auto;
+}
+
+.kafka-log table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+}
+
+.kafka-log th {
+  padding: 0.55rem 0.7rem;
+  background: #f5f8fc;
+  color: var(--color-muted, #64748b);
+  font-size: 0.64rem;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.kafka-log td {
+  padding: 0.6rem 0.7rem;
+  border-top: 1px solid var(--color-border, #d7e0ea);
+  vertical-align: top;
+}
+
+.kafka-log code {
+  color: var(--color-accent, #2563eb);
+  font-size: 0.7rem;
+}
+
+.kafka-log td.is-read {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.kafka-empty {
+  text-align: center;
+  color: var(--color-muted, #64748b);
+}
+
+.kafka-notes details {
+  padding: 0.8rem 1rem;
+}
+
+.kafka-notes summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  color: var(--color-accent, #2563eb);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.kafka-notes details p {
+  margin: 0.7rem 0 0;
+  padding-left: 1.4rem;
+  color: var(--color-muted, #64748b);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.kafka-notes footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-border, #d7e0ea);
+  color: var(--color-muted, #64748b);
+  font-size: 0.7rem;
+}
+
+.kafka-notes footer span {
+  margin-right: auto;
+}
+
+.kafka-notes footer a {
+  color: var(--color-accent, #2563eb);
+  text-decoration: none;
+}
+
+.kafka-notes footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .kafka-page__hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kafka-page__hero-badge {
+    align-self: flex-start;
+  }
+
+  .kafka-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .kafka-control-grid > details,
+  .kafka-control-grid > details[open],
+  .kafka-control-grid > details:nth-child(3)[open],
+  .kafka-control-grid > details:nth-child(4)[open] {
+    flex-basis: 84vw;
+  }
+
+  .kafka-config-table {
+    grid-template-columns: 1fr;
+  }
+
+  .kafka-canvas {
+    height: 380px;
+  }
+
+  .kafka-canvas-actions span {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .kafka-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kafka-canvas-toolbar,
+  .kafka-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kafka-toolbar-actions {
+    width: 100%;
+  }
+
+  .kafka-toolbar-actions button {
+    flex: 1;
+  }
+
+  .kafka-canvas {
+    height: 330px;
+  }
+
+  .kafka-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kafka-group-card__controls {
+    grid-template-columns: 1fr;
+  }
+
+  .kafka-flow-legend__hint {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .kafka-controls > summary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .kafka-controls > summary small {
+    width: 100%;
+    margin-left: 1.4rem;
+  }
+
+  .kafka-notes footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kafka-notes footer span {
+    margin: 0;
+  }
+}

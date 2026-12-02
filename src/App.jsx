@@ -44,6 +44,7 @@ import JavaDecompilerPage from './pages/build/JavaDecompilerPage.jsx';
 import JavaJsonConverterPage from './pages/build/JavaJsonConverterPage.jsx';
 import NetworkToolsPage from './pages/build/NetworkToolsPage.jsx';
 import ProtocolExplorerPage from './pages/build/ProtocolExplorerPage.jsx';
+import KafkaSimulatorPage from './pages/build/KafkaSimulatorPage.jsx';
 import ProjectsPage from './pages/build/ProjectsPage.jsx';
 import ProfilePage from './pages/store/ProfilePage.jsx';
 import ResumePage from './pages/store/ResumePage.jsx';
@@ -101,6 +102,7 @@ export default function App() {
           <Route path="/build/tools/markdown-editor" element={<MarkdownEditorPage />} />
           <Route path="/build/tools/network" element={<NetworkToolsPage />} />
           <Route path="/build/tools/protocol-explorer" element={<ProtocolExplorerPage />} />
+          <Route path="/build/tools/kafka-simulator" element={<KafkaSimulatorPage />} />
           <Route path="/build/projects" element={<RequireRole allow={ANY_LOGGED_IN}><ProjectsPage /></RequireRole>} />
 
           <Route path="/store/profile" element={<RequireRole allow={ANY_LOGGED_IN}><ProfilePage /></RequireRole>} />

@@ -255,6 +255,16 @@ export const CATEGORIES = [
       { name: 'Protocol Explorer', description: 'Learn HTTP, HTTPS, DNS, TCP, UDP, TLS, WebSocket, and ICMP through interactive packet and sequence traces.', internalTool: 'protocol-explorer', externalUrl: 'https://a2aprotocol.ai/tools/protocol-explorer' },
     ],
   },
+  {
+    key: 'async-streaming',
+    label: 'Async & Streaming',
+    color: '#7C3AED',
+    codeLang: 'text',
+    topics: [],
+    tools: [
+      { name: 'Kafka Cluster Simulator', description: 'Produce keyed events and watch partition leaders, replicas, consumer-group offsets, crashes, and rebalancing in a browser-only canvas simulation.', internalTool: 'kafka-simulator', externalUrl: null },
+    ],
+  },
 ];
 
 export function getCategory(categoryKey) {
