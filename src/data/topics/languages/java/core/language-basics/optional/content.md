@@ -2,7 +2,14 @@
 
 `Optional<T>` is a container that may or may not contain a value. It helps to handle missing values safely and avoid `NullPointerException` by checking whether a value is present before using it.
 
-## The Problem It Solves
+<table>
+<tbody>
+<tr>
+<td>The Problem It Solves</td>
+<td>The Solution: Optional</td>
+</tr>
+<tr>
+<td>
 
 Before Java 8, dealing with potentially null values was error-prone:
 
@@ -11,7 +18,8 @@ String name = getName();  // Could be null
 String result = name.toUpperCase();  // Crashes if name is null!
 ```
 
-## The Solution: Optional
+</td>
+<td>
 
 `Optional` makes the possibility of absence explicit:
 
@@ -21,6 +29,12 @@ String result = maybeName
   .map(String::toUpperCase)
   .orElse("UNKNOWN");
 ```
+
+</td>
+</tr>
+
+</tbody>
+</tbody>
 
 ## Creating Optionals
 
