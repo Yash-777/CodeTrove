@@ -3,14 +3,14 @@
  * ------------------------------------------------------------------
  * Two small, dependency-free utilities:
  *
- *  1. scorePassword() - checks 4 simple rules and returns a 0-4
+ *  1. scorePassword() - checks 5 simple rules and returns a 0-5
  *     score, used to drive the 5-color strength meter. This is
  *     intentionally a plain rules-based scorer, not a library like
  *     zxcvbn - zxcvbn scores based on dictionary/pattern guessing
  *     probability, which doesn't map cleanly onto "must have 7+
  *     chars, upper, lower, and a special character" (your exact
  *     requirement) and adds real dependency weight for something
- *     four `if` checks handle correctly. See README's "Libraries
+ *     five `if` checks handle correctly. See README's "Libraries
  *     used" section for the full reasoning on every dependency
  *     choice in this project.
  *
@@ -27,11 +27,12 @@ const RULES = [
   { test: (pw) => pw.length >= 7, label: 'At least 7 characters' },
   { test: (pw) => /[A-Z]/.test(pw), label: 'One capital letter' },
   { test: (pw) => /[a-z]/.test(pw), label: 'One lowercase letter' },
+  { test: (pw) => /\d/.test(pw), label: 'One number' },
   { test: (pw) => /[^A-Za-z0-9]/.test(pw), label: 'One special character' },
 ];
 
 /**
- * scorePassword(password) -> { score: 0-4, checks: [{label, passed}] }
+ * scorePassword(password) -> { score: 0-5, checks: [{label, passed}] }
  * score doubles as an index into STRENGTH_LEVELS below.
  */
 export function scorePassword(password) {
@@ -40,7 +41,7 @@ export function scorePassword(password) {
   return { score, checks };
 }
 
-/** One entry per possible score (0-4) - color + text label for the UI. */
+/** One entry per possible score (0-5) - color + text label for the UI. */
 export const STRENGTH_LEVELS = [
   { label: 'Very weak', color: '#E53E3E' },
   { label: 'Weak', color: '#F59E0B' },

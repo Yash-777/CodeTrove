@@ -28,7 +28,7 @@ export default function SignUpPage() {
   const [error, setError] = useState(null);
 
   const { score } = scorePassword(password);
-  const passwordOk = score === 4; // all 4 rules met
+  const passwordOk = score === 5; // all 5 rules met
   const passwordMatches = confirmPassword.length > 0 && password === confirmPassword;
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword;
 

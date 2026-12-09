@@ -4,7 +4,7 @@
  * A password <input> plus:
  *   - a 5-segment strength meter (colors from
  *     utils/passwordStrength.js STRENGTH_LEVELS)
- *   - a checklist of the 4 rules, ticking off as they're met
+ *   - a checklist of the 5 rules, ticking off as they're met
  *   - a show/hide toggle (Eye / EyeOff icons from lucide-react - an
  *     open-source icon library, used instead of drawing our own SVGs)
  *   - a "Generate strong password" button using the Web Crypto API
@@ -70,7 +70,7 @@ export default function PasswordField({ value, onChange, id = 'password' }) {
         </button>
       </div>
 
-      {/* 5 segments, filled up to `score` and colored by the current level */}
+      {/* Five segments, filled up to `score` and colored by the current level. */}
       <div className="password-field__meter" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((i) => (
           <span

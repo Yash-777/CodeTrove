@@ -77,7 +77,61 @@ function updateCount() {
 }
 writer.addEventListener('input', updateCount);
 updateCount();
-console.log('Counter initialized');`,
+    console.log('Counter initialized');`,
+  },
+  password: {
+    label: 'Password strength meter',
+    html: `<section class="password-demo">
+  <span class="eyebrow">Signup form pattern</span>
+  <h1>Password strength</h1>
+  <label for="password-demo-input">Create a password</label>
+  <div class="password-input-row">
+    <input id="password-demo-input" type="password" autocomplete="new-password" placeholder="Try a mixed password...">
+    <button id="password-demo-toggle" type="button" aria-label="Show password">Show</button>
+  </div>
+  <div class="password-meter" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <p id="password-demo-level" class="password-level">Enter a password</p>
+  <ul id="password-demo-checks" class="password-checks"></ul>
+</section>`,
+    css: `:root { font-family: system-ui, sans-serif; color: #18212f; background: #f3f6fb; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem; }
+.password-demo { width: min(100%, 34rem); padding: 2rem; border: 1px solid #dbe3f0; border-radius: 1.25rem; background: white; box-shadow: 0 1rem 3rem #223b6418; }
+.eyebrow { color: #3867d6; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+h1 { margin: .5rem 0 1rem; }
+label { display: block; margin-bottom: .4rem; color: #52627a; font-size: .85rem; font-weight: 700; }
+.password-input-row { display: flex; gap: .4rem; }
+input { min-width: 0; flex: 1; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: .55rem; font: inherit; }
+button { padding: .7rem .85rem; border: 0; border-radius: .55rem; color: white; background: #3867d6; font: inherit; font-weight: 700; cursor: pointer; }
+.password-meter { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; margin-top: .7rem; }
+.password-meter span { height: .4rem; border-radius: 99px; background: #dbe3f0; transition: background .15s ease; }
+.password-level { margin: .4rem 0 0; font-size: .82rem; font-weight: 700; }
+.password-checks { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem .6rem; margin: .7rem 0 0; padding: 0; list-style: none; color: #64748b; font-size: .78rem; }
+.password-checks .is-met { color: #16a34a; }`,
+    js: `const input = document.querySelector('#password-demo-input');
+const toggle = document.querySelector('#password-demo-toggle');
+const level = document.querySelector('#password-demo-level');
+const meter = [...document.querySelectorAll('.password-meter span')];
+const checks = [
+  ['At least 7 characters', (value) => value.length >= 7],
+  ['One capital letter', (value) => /[A-Z]/.test(value)],
+  ['One lowercase letter', (value) => /[a-z]/.test(value)],
+  ['One number', (value) => /\\d/.test(value)],
+  ['One special character', (value) => /[^A-Za-z0-9]/.test(value)]
+];
+const colors = ['#e53e3e', '#f59e0b', '#eab308', '#3b82f6', '#22c55e'];
+function updatePassword() {
+  const passed = checks.filter(([, test]) => test(input.value)).length;
+  meter.forEach((bar, index) => { bar.style.background = index < passed ? colors[Math.max(passed - 1, 0)] : '#dbe3f0'; });
+  level.textContent = input.value ? ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'][Math.max(passed - 1, 0)] : 'Enter a password';
+  level.style.color = input.value ? colors[Math.max(passed - 1, 0)] : '#64748b';
+  document.querySelector('#password-demo-checks').innerHTML = checks.map(([label, test]) => '<li class="' + (test(input.value) ? 'is-met' : '') + '">' + (test(input.value) ? '✓' : '○') + ' ' + label + '</li>').join('');
+}
+input.addEventListener('input', updatePassword);
+toggle.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; toggle.textContent = input.type === 'password' ? 'Show' : 'Hide'; toggle.setAttribute('aria-label', toggle.textContent + ' password'); });
+updatePassword();
+console.log('Password strength meter ready');`,
   },
   gradient: {
     label: 'Gradient playground',
@@ -111,8 +165,13 @@ const EDITORS = [
 ];
 
 function buildPreview(html, cssText, jsText) {
-  const consoleBridge = `<script>(function(){const send=(level,args)=>parent.postMessage({source:'codetrove-playground',level,args:args.map((value)=>{try{return typeof value==='string'?value:JSON.stringify(value)}catch{return String(value)}})},'*');['log','info','warn','error'].forEach(level=>{const original=console[level];console[level]=(...args)=>{send(level,args);original(...args)}})})();<\\/script>`;
-  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${cssText}</style></head><body>${html}${consoleBridge}<script>try{${jsText}}catch(error){window.parent.postMessage({source:'codetrove-playground',level:'error',args:[error.stack || error.message]},'*')}</script></body></html>`;
+  const protectScriptEnd = (value) => String(value).replace(/<\/script/gi, '<\\/script');
+  const safeHtml = protectScriptEnd(html);
+  const safeCss = protectScriptEnd(cssText);
+  const safeJs = protectScriptEnd(jsText);
+  const consoleBridge = `<script>(function(){const send=(level,args)=>parent.postMessage({source:'codetrove-playground',level,args:args.map((value)=>{try{return typeof value==='string'?value:JSON.stringify(value)}catch{return String(value)}})},'*');['log','info','warn','error'].forEach(level=>{const original=console[level];console[level]=(...args)=>{send(level,args);original(...args)}})})();</script>`;
+  const runtime = `<script>try{${safeJs}}catch(error){window.parent.postMessage({source:'codetrove-playground',level:'error',args:[error.stack || error.message]},'*')}</script>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${safeCss}</style></head><body>${safeHtml}${consoleBridge}${runtime}</body></html>`;
 }
 
 export default function WebPlaygroundPage() {
@@ -149,7 +208,7 @@ export default function WebPlaygroundPage() {
     return () => window.removeEventListener('message', receive);
   }, []);
   const loadSample = (key) => {
-    const sample = SAMPLES[key]; setSampleKey(key); setHtml(sample.html); setCssText(sample.css); setJsText(sample.js); setConsoleLines([`${sample.label} loaded.`]); setNotice(`${sample.label} loaded.`);
+    const sample = SAMPLES[key]; setSampleKey(key); setHtml(sample.html); setCssText(sample.css); setJsText(sample.js); setPreview(buildPreview(sample.html, sample.css, sample.js)); setConsoleLines([`${sample.label} loaded.`]); setNotice(`${sample.label} loaded.`);
   };
   const reset = () => loadSample('starter');
   const update = (key, value) => { if (key === 'html') setHtml(value); else if (key === 'css') setCssText(value); else setJsText(value); setNotice('Unsaved editor changes.'); };
@@ -168,7 +227,7 @@ export default function WebPlaygroundPage() {
         <div className="playground-mobile-tabs" role="tablist" aria-label="Playground panels">{[...EDITORS, { key: 'result', label: 'Result' }].map((panel) => <button key={panel.key} type="button" role="tab" aria-selected={activePanel === panel.key} className={activePanel === panel.key ? 'is-active' : ''} onClick={() => setActivePanel(panel.key)}>{panel.label}</button>)}</div>
         <div className="playground-grid">
           {EDITORS.map((editor) => <section key={editor.key} className={`playground-panel ${editor.languageClass} ${activePanel === editor.key ? 'is-mobile-active' : ''}`}><div className="playground-panel__head"><div><span className="playground-panel__dot" /><strong>{editor.label}</strong><code>{editor.file}</code></div><div><button type="button" className="playground-icon-button" onClick={() => copy(editor.key)} title={`Copy ${editor.label}`} aria-label={`Copy ${editor.label}`}>{copied === editor.key ? <Check size={15} /> : <Clipboard size={15} />}</button></div></div><CodeMirror value={values[editor.key]} onChange={(value) => update(editor.key, value)} theme={oneDark} extensions={[editor.mode]} height="330px" basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }} aria-label={`${editor.label} editor`} /><div className="playground-panel__foot"><span>{values[editor.key].length.toLocaleString()} chars</span><span>Local editor</span></div></section>)}
-          <section className={`playground-panel playground-result ${activePanel === 'result' ? 'is-mobile-active' : ''}`}><div className="playground-panel__head"><div><span className="playground-panel__dot playground-panel__dot--result" /><strong>Result</strong><code>preview.html</code></div><div className="playground-result__actions"><button type="button" className="playground-icon-button" onClick={() => setPreview(buildPreview(html, cssText, jsText))} title="Refresh preview" aria-label="Refresh preview"><RefreshCw size={15} /></button><button type="button" className="playground-icon-button" onClick={openPreview} title="Open preview in a new tab" aria-label="Open preview in a new tab"><ExternalLink size={15} /></button></div></div><iframe key={preview} title="Web playground result" sandbox="allow-scripts allow-forms allow-modals" srcDoc={preview} /><div className="playground-console"><div><span><Terminal size={13} /> Console</span><small>{consoleLines.length} event{consoleLines.length === 1 ? '' : 's'}</small></div><pre>{consoleLines.join('\n')}</pre></div></section>
+          <section className={`playground-panel playground-result ${activePanel === 'result' ? 'is-mobile-active' : ''}`}><div className="playground-panel__head"><div><span className="playground-panel__dot playground-panel__dot--result" /><strong>Result</strong><code>preview.html</code></div><div className="playground-result__actions"><button type="button" className="playground-icon-button" onClick={() => setPreview(buildPreview(html, cssText, jsText))} title="Refresh preview" aria-label="Refresh preview"><RefreshCw size={15} /></button><button type="button" className="playground-icon-button" onClick={openPreview} title="Open preview in a new tab" aria-label="Open preview in a new tab"><ExternalLink size={15} /></button></div></div><iframe key={preview} title="Web playground result" sandbox="allow-scripts allow-forms allow-modals allow-popups" srcDoc={preview} /><div className="playground-console"><div><span><Terminal size={13} /> Console</span><small>{consoleLines.length} event{consoleLines.length === 1 ? '' : 's'}</small></div><pre>{consoleLines.join('\n')}</pre></div></section>
         </div>
         <div className="playground-status" role="status"><span className="playground-status__live" />{notice}<span className="playground-status__privacy">Browser-local · iframe sandbox</span></div>
       </section>
