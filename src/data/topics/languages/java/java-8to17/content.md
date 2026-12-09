@@ -1543,25 +1543,23 @@ Cannot invoke "String.length()" because "s" is null
 
 </details>
 
+
 ## Java 15–16
 
 <details><summary>Text blocks (final in 15)</summary>
 
-### Simple explanation
+A **text block** is a multi-line string literal that starts and ends with `"""`.
 
-Multi-line strings with `"""`. The compiler normalizes incidental indentation. Use `\s` when trailing whitespace matters, and `stripIndent` or `translateEscapes` for explicit formatting. `String.formatted()` is the instance version of `String.format`.
+- Text blocks were a preview feature in Java 13 and 14, and became standard in **Java 15**.
+- You can write `"` and line breaks directly, with no `\"` and no `\n` plus `+` concatenation.
+- The compiler removes the **incidental indentation**, meaning the spaces that only line the text up with your code.
+- Use `\s` when trailing spaces matter. `stripIndent()` and `translateEscapes()` give explicit control.
+- `String.formatted()` is the instance version of `String.format()`.
 
 ```java
-// Before
-String json = "{\n" +
-              "  \"name\": \"Yash\",\n" +
-              "  \"age\": 30\n" +
-              "}";
-
-// Text block
-String json2 = """
+String json = """
         {
-          "name": "Ada",
+          "name": "Yash",
           "active": true
         }
         """;
@@ -1573,27 +1571,690 @@ String sql = """
         """.formatted(25);
 ```
 
+### Before and after (table)
+
+<table>
+<tr>
+<th>Before: string concatenation</th>
+<th>After: text block</th>
+</tr>
+<tr>
+<td>
+
+```java
+String json = "{\n" +
+              "  \"name\": \"Yash\",\n" +
+              "  \"age\": 30\n" +
+              "}";
+```
+
+</td>
+<td>
+
+```java
+String json = """
+        {
+          "name": "Yash",
+          "age": 30
+        }""";
+```
+
+</td>
+</tr>
+<tr>
+<td>
+
+```java
+String html = "<html>\n" +
+              "    <body>\n" +
+              "        <p class=\"title\">Hello</p>\n" +
+              "    </body>\n" +
+              "</html>\n";
+```
+
+</td>
+<td>
+
+```java
+String html = """
+        <html>
+            <body>
+                <p class="title">Hello</p>
+            </body>
+        </html>
+        """;
+```
+
+</td>
+</tr>
+<tr>
+<td>
+
+```java
+String sql = "SELECT id, name\n" +
+             "FROM employee\n" +
+             "WHERE age > " + 25 + "\n";
+```
+
+</td>
+<td>
+
+```java
+String sql = """
+        SELECT id, name
+        FROM employee
+        WHERE age > %d
+        """.formatted(25);
+```
+
+</td>
+</tr>
+</table>
+
+### Count the lines (table)
+
+Use `lines().count()` to count the lines of the resulting string. `lines()` is a `String` method (Java 11) that returns a `Stream<String>`.
+
+```java
+long jsonLines = json.lines().count();
+```
+
+| Sample | Source lines before | Source lines after | `lines().count()` (same for both) |
+| ------ | ------------------- | ------------------ | --------------------------------- |
+| JSON   | 4                   | 5                  | 4                                 |
+| HTML   | 5                   | 7                  | 5                                 |
+| SQL    | 3                   | 5                  | 3                                 |
+
+- Both versions produce the **same string**, so `lines().count()` is identical.
+- The text block is not shorter. It is easier to read, because it looks exactly like the text it produces.
+- A trailing newline does not change `lines().count()`, because `lines()` does not return an empty last line.
+
+```java
+String before = "{\n" + "  \"age\": 30\n" + "}";
+String after  = """
+        {
+          "age": 30
+        }""";
+
+System.out.println(before.equals(after));       // true
+System.out.println(before.lines().count());     // 3
+System.out.println(after.lines().count());      // 3
+```
+
+### Easy to read: no escape characters
+
+Quotes and line breaks are written as they are, so code and data stay readable.
+
+<table>
+<tr>
+<th>Without a text block (escapes everywhere)</th>
+<th>With a text block (readable)</th>
+</tr>
+<tr>
+<td>
+
+```java
+String code =
+    "public class Hello {\n" +
+    "    public static void main(String[] args) {\n" +
+    "        System.out.println(\"Hello\");\n" +
+    "    }\n" +
+    "}\n";
+```
+
+</td>
+<td>
+
+```java
+String code = """
+        public class Hello {
+            public static void main(String[] args) {
+                System.out.println("Hello");
+            }
+        }
+        """;
+```
+
+</td>
+</tr>
+</table>
+
+> Backslashes are **still escape characters** inside a text block. A regex such as `\d+` is still written as `\\d+`.
+
+### How indentation is removed
+
+The compiler finds the smallest indentation among the non-blank lines **and the closing `"""` line**, and removes that much from every line. So the position of the closing delimiter controls the result.
+
+<table>
+<tr>
+<th>Code</th>
+<th>Resulting string</th>
+</tr>
+<tr>
+<td>
+
+```java
+String a = """
+        Hello
+        World
+        """;
+```
+
+</td>
+<td>
+
+`"Hello\nWorld\n"` (ends with a newline)
+
+</td>
+</tr>
+<tr>
+<td>
+
+```java
+String b = """
+        Hello
+        World""";
+```
+
+</td>
+<td>
+
+`"Hello\nWorld"` (no trailing newline)
+
+</td>
+</tr>
+<tr>
+<td>
+
+```java
+String c = """
+            Hello
+        World
+        """;
+```
+
+</td>
+<td>
+
+`"    Hello\nWorld\n"` (`Hello` keeps 4 extra spaces)
+
+</td>
+</tr>
+<tr>
+<td>
+
+```java
+String d = """
+            Hello
+            World
+    """;
+```
+
+</td>
+<td>
+
+`"        Hello\n        World\n"` (closing `"""` is less indented, so 8 spaces are kept)
+
+</td>
+</tr>
+</table>
+
+### Escape sequences and helper methods
+
+| Feature                  | What it does                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `\s`                     | Keeps a space. Trailing spaces on each line are otherwise removed.                            |
+| `\` at the end of a line | Joins the next line without a line break.                                                     |
+| `\"""`                   | Needed only when you write three quotes in a row. A single `"` or `""` needs no escape.       |
+| `formatted(args)`        | Same as `String.format(this, args)`. Java 15.                                                 |
+| `stripIndent()`          | Applies the same indentation removal to any string. Java 15.                                  |
+| `translateEscapes()`     | Converts escape sequences such as `\n` and `\t` in a string. Java 15.                         |
+| `lines()`                | Returns the lines as a `Stream<String>`. Java 11.                                             |
+
+```java
+String joined = """
+        one \
+        two \
+        three
+        """;                    // "one two three\n"
+
+String padded = """
+        name:   \s
+        age:    \s
+        """;                    // trailing spaces are kept
+```
+
+### Rules and restrictions
+
+- **The opening `"""` must be followed by a line break.** `String s = """hello""";` is a compile error.
+- **A text block is a normal `String`.** There is no new type, and it can be used anywhere a `String` literal is allowed.
+- **Trailing spaces** at the end of each line are removed.
+- **Line endings** are normalized to `\n`, whatever the source file uses.
+- **Escapes still work.** `\n`, `\t`, `\\` and `\"` are all processed.
+
+<table>
+<tr>
+<th>When to use</th>
+<th>When not to use</th>
+</tr>
+<tr>
+<td>
+
+- JSON, XML, HTML and SQL inside Java code
+- Multi-line messages, templates and test data
+- Code snippets stored as strings
+
+</td>
+<td>
+
+- Single-line strings (a normal `"..."` is shorter)
+- Large templates better kept in separate resource files
+- Text that must preserve exact leading and trailing whitespace without extra care
+
+</td>
+</tr>
+</table>
+
 </details>
 
 <details><summary>Records (final in 16)</summary>
 
-### Simple explanation
+A **record** is a special type of Java class that stores data with very little code. You declare the component names and types, and the compiler generates the constructor, accessors, `equals()`, `hashCode()` and `toString()`.
 
-A **record** is a compact, **shallowly immutable** data carrier. The compiler supplies accessors (`name()`, not `getName()`), a canonical constructor, `equals`, `hashCode`, and `toString`. Records are `final`, implicitly extend `java.lang.Record`, can implement interfaces, cannot extend another class, and have `private final` fields. A mutable list inside a record is **not** copied or frozen automatically.
+- Records were a preview feature in Java 14 and 15, and became standard in **Java 16**.
+- Records are **shallowly immutable**: the fields cannot be reassigned, but the objects they point to can still change.
+
+<details><summary>Source: <a href="https://docs.oracle.com/en/java/javase/14/language/records.html"><code>java.lang.Record</code></a> and compiler generated output</summary>
+
+<table>
+<tr>
+<th>Source of <code>java.lang.Record</code></th>
+<th>Basic syntax and generated code</th>
+</tr>
+<tr>
+<td>
+
+`java.lang.Record` is the common base class of all records.
+
+```java
+/*
+ * A record that implements java.io.Serializable is a "serializable record".
+ * During deserialization, its canonical constructor is called to
+ * create the object.
+ *
+ * @jls 8.10 Record Types
+ * @since 16
+ */
+package java.lang;
+
+public abstract class Record {
+    protected Record() {}
+
+    // equals(), hashCode() and toString() are generated
+    // from all of the record components.
+    @Override
+    public abstract boolean equals(Object obj);
+
+    @Override
+    public abstract int hashCode();
+
+    @Override
+    public abstract String toString();
+}
+```
+
+> Java allows only one parent class. A record already extends `java.lang.Record`, so it cannot extend another class.
+> Compile-time error: records cannot have an `extends` clause.
+
+</td>
+<td>
+
+**Basic syntax:**
+
+```java
+// Correct
+public record Person(String name, int age) {}
+
+// Incorrect: component modifiers are not allowed
+record User(final String name, int age) {}
+```
+
+The compiler conceptually generates this (not the exact source):
+
+```java
+public final class Person extends java.lang.Record {
+
+    private final String name;
+    private final int age;
+
+    // Canonical constructor (all components)
+    public Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    public String name() { return name; }
+    public int age()     { return age; }
+
+    @Override public boolean equals(Object obj) { /* generated */ }
+    @Override public int hashCode()             { /* generated */ }
+    @Override public String toString()          { /* generated */ }
+}
+```
+
+</td>
+</tr>
+</table>
+
+**Automatically generated members:**
+
+| Member                | Description                                                           |
+| --------------------- | --------------------------------------------------------------------- |
+| Fields                | One `private final` field per record component                        |
+| Canonical constructor | Accepts all components in declared order                              |
+| Accessors             | Named after the components: `person.name()`, not `getName()`          |
+| `equals()`            | Compares all record components                                        |
+| `hashCode()`          | Calculated from all record components                                 |
+| `toString()`          | Default format: `Person[name=Yash, age=30]`                           |
+
+There are **no setters**.
+
+**Example:**
+
+```java
+Person p1 = new Person("Yash", 30);
+Person p2 = new Person("Yash", 30);
+
+System.out.println(p1.name());                       // Yash
+System.out.println(p1.age());                        // 30
+System.out.println(p1.equals(p2));                   // true
+System.out.println(p1.hashCode() == p2.hashCode());  // true
+System.out.println(p1);                              // Person[name=Yash, age=30]
+```
+
+</details>
+
+### Constructors
+
+A record has one **canonical constructor** (all components, in declared order). You can write it in one of two forms, but **use only one**. 
+ <ul>Using both gives a compile error:
+ <li><code>Duplicate method User(String, int)</code> (Eclipse) or 
+ <li><code>constructor User(String,int) is already defined</code> (javac).
+ </ul>
+
+<table>
+<tr>
+<th>Compact constructor</th>
+<th>Explicit canonical constructor (full args)</th>
+</tr>
+<tr>
+<td>
+
+Has **no parameter list**. Use it for validation and normalization. The fields are assigned automatically at the end.
+
+```java
+User {
+    if (age < 0) 
+      throw new IllegalArgumentException("Invalid age");
+    
+    name = name.trim();   // assign the PARAMETER, not this.name
+}
+```
+
+</td>
+<td>
+
+Lists every parameter. The compiler does **not** add another one, so you must assign **all** fields yourself.
+
+```java
+public User(String name, int age) {
+    if (age < 0) {
+      throw new IllegalArgumentException("age must be non-negative");
+    }
+    this.name = name;
+    this.age = age;
+}
+```
+
+</td>
+</tr>
+</table>
+
+**Using both is a compile error:**
 
 ```java
 record User(String name, int age) {
-    User {                                             // compact constructor for validation
-        if (age < 0) throw new IllegalArgumentException("age must be non-negative");
+
+    User {                                   // compact constructor
         name = name.trim();
     }
-    public String greeting() { return "Hi " + name; }  // extra methods allowed; instance fields are not
+
+    User(String name, int age) {             // explicit canonical constructor -> ERROR
+        this.name = name;
+        this.age = age;
+    }
+}
+```
+
+**What if you write a constructor with all components?**
+
+1. If you do not declare a canonical constructor, the compiler generates it.
+2. If you declare one yourself (compact or explicit), the compiler does not generate another. Your constructor must initialize all components.
+
+An explicit canonical constructor must be at least as accessible as the record itself (for example, `public` for a `public` record).
+
+**Any other constructor is non-canonical** and must start by delegating with `this(...)`:
+
+<table>
+<tr>
+<th>With constructor delegation (valid)</th>
+<th>Missing constructor delegation (compile error)</th>
+</tr>
+<tr>
+<td>
+
+```java
+public User(String name) {
+    this(name, 0);    // required: delegate to another constructor
 }
 
-User u = new User("Yash", 30);
-System.out.println(u.name());   // accessor
-System.out.println(u);          // User[name=Yash, age=30]
+public User(int age) {
+    this(null, age);  // required: delegate to another constructor
+}
 ```
+
+</td>
+<td>
+
+```java
+public User(String name) {
+    // Error: a non-canonical constructor must start with
+    // an explicit invocation of another constructor.
+    // this.name = name;  // not allowed here
+    // this.age = 0;      // not allowed here
+}
+```
+
+</td>
+</tr>
+</table>
+
+> With the compact constructor shown above, `new User(30)` throws a `NullPointerException`, because `this(null, age)` reaches `name.trim()`. Check for `null` in the compact constructor if you allow it.
+
+**Common compile errors:**
+
+- A non-canonical constructor that does not start with `this(...)`: "A non-canonical constructor must start with an explicit invocation of a constructor".
+- Declaring `User(String, int)` explicitly together with a compact constructor: duplicate constructor.
+- Calling a constructor that does not exist, such as `new User("Yash")` when only the canonical constructor is declared.
+
+### Rules and restrictions
+
+- **Implicitly `final`.** A record cannot be extended or be `abstract`.
+- **No `extends`.** A record can only implement interfaces: `record User(...) implements Serializable`.
+- **No extra instance fields.** Only the components hold state. Static fields and static methods are allowed, and so are extra instance methods.
+- **No modifiers on components.** `record User(final String name)` is a compile error, because components are already `private final`.
+- **Nested records are implicitly `static`.** They do not need an instance of the enclosing class. Records can also be declared locally inside a method.
+- **Generated methods can be overridden**, for example `toString()` or an accessor.
+
+### Shallow immutability
+
+Records are **shallowly immutable**, not deeply immutable.
+
+- The component references cannot be reassigned.
+- The objects they refer to may still be mutable.
+- Records do not automatically copy or freeze mutable objects such as a `List`.
+
+<table>
+<tr>
+<th>Problem: mutable list</th>
+<th>Solution: defensive copy</th>
+</tr>
+<tr>
+<td>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+record Team(String name, List<String> members) {}
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> members = new ArrayList<>();
+        members.add("Yash");
+
+        Team team = new Team("Development", members);
+
+        members.add("John");
+
+        System.out.println(team.members());
+        // [Yash, John]
+    }
+}
+```
+
+Even though the record is immutable, the list inside it can still change.
+
+</td>
+<td>
+
+```java
+record Team(String name, List<String> members) {
+    Team {
+        members = List.copyOf(members);
+    }
+}
+```
+
+The record now stores an unmodifiable copy of the list.
+
+```java
+List<String> members = new ArrayList<>();
+members.add("Yash");
+
+Team team = new Team("Development", members);
+
+members.add("John");
+
+System.out.println(team.members());
+// [Yash]
+
+team.members().add("Alex");
+// UnsupportedOperationException
+```
+
+**Remember:** `List.copyOf()` makes an unmodifiable copy, but it does not copy the mutable objects inside the list. It also throws `NullPointerException` if the list or any element is `null`.
+
+</td>
+</tr>
+</table>
+
+### Example
+
+```java
+public class RecordTest {
+
+    // Nested records are implicitly static, so no RecordTest instance is needed.
+    record User(String name, int age) implements java.io.Serializable {
+
+        // Compact constructor: validate or normalize without repeating the parameter list
+        User {
+            if (age < 0) throw new IllegalArgumentException("age must be non-negative");
+            name = name.trim();   // assign the PARAMETER, not this.name
+        }
+
+        // Extra instance methods are allowed (extra instance fields are not)
+        public String greeting() { return "Hi " + name; }
+
+        // Generated methods can be overridden
+        @Override
+        public String toString() {
+            return "Record(Serialized) - User [name=" + name + ", age=" + age + "]";
+        }
+    }
+
+    public static void main(String[] args) {
+        User u = new User("Yash", 30);
+        System.out.println(u.name);    // compiles only because the record is nested here; not recommended
+        System.out.println(u.name());  // accessor -> Yash
+        System.out.println(u);         // custom toString above
+                                       // (default would be: User[name=Yash, age=30])
+
+        // u.name = "M";               // compile error: final field cannot be assigned
+        // new User("Yash");           // compile error: constructor User(String) is undefined
+    }
+}
+```
+
+> `u.name` compiles in this test only because the record is nested inside `RecordTest`. From any other class, use `u.name()`.
+
+### Pattern matching (Java 21+)
+
+Record patterns let you take a record apart directly in `instanceof` and `switch`.
+
+```java
+Object obj = new User("Yash", 30);
+
+if (obj instanceof User(String name, int age)) {
+    System.out.println(name + " is " + age);
+}
+
+String describe = switch (obj) {
+    case User(String n, int a) when a >= 18 -> n + " (adult)";
+    case User(String n, int a)              -> n + " (minor)";
+    default                                 -> "unknown";
+};
+```
+
+### Reflection
+
+A record's structure is available at runtime via `Class.isRecord()` and `Class.getRecordComponents()`.
+
+### When to use and when not to use
+
+<table>
+<tr>
+<th>When to use</th>
+<th>When not to use</th>
+</tr>
+<tr>
+<td>
+
+- DTOs for REST APIs and microservices
+- Read-only database projections
+- Compound map keys (`equals` and `hashCode` come for free)
+- Returning multiple values from a method
+
+</td>
+<td>
+
+- Entities that need mutable state (for example, JPA entities needing setters or a no-arg constructor)
+- Classes that need inheritance
+- Classes with a lot of internal state beyond the declared components
+
+</td>
+</tr>
+</table>
 
 </details>
 
@@ -1651,28 +2312,164 @@ List<Integer> doubled = Stream.of(1, 2, 3)
 
 <details><summary>Sealed classes and interfaces (final in 17)</summary>
 
-### Simple explanation
+A **sealed** class or interface restricts inheritance to a predefined set of permitted subtypes. You list them with `permits`.
 
-A sealed type lists exactly **which classes may extend or implement it** with `permits`. Each permitted subtype must be `final`, `sealed`, or `non-sealed`. Sealing documents and enforces a controlled hierarchy, and is especially useful with pattern matching and exhaustive switches. It is not the same as making objects immutable.
+- Sealed types were a preview feature in Java 15 and 16, and became standard in **Java 17**.
+- Sealing controls **who can extend or implement** a type. It does not make objects immutable.
+- It is especially useful with pattern matching and exhaustive `switch` (Java 21+).
+
+### The three keywords
+
+Every permitted subtype must use exactly one of these modifiers:
+
+| Keyword      | Meaning                                         | Further inheritance            |
+| ------------ | ----------------------------------------------- | ------------------------------ |
+| `sealed`     | Restricts its own subtypes again with `permits` | Only the listed subtypes       |
+| `final`      | Closes the hierarchy at this class              | None                           |
+| `non-sealed` | Opens the hierarchy again                       | Any class can extend it        |
+
+### The three options
+
+<table>
+<tr>
+<th>Option 1: sealed -> final</th>
+<th>Option 2: sealed -> non-sealed</th>
+<th>Option 3: sealed -> sealed</th>
+</tr>
+<tr>
+<td>
+
+**No further inheritance.**
 
 ```java
-sealed interface Payment permits CardPayment, CashPayment {}
-record CardPayment(String lastFour) implements Payment {}
-record CashPayment(int cents) implements Payment {}
+sealed class Vehicle
+    permits Car, Truck {}
 
+final class Car extends Vehicle {}
+final class Truck extends Vehicle {}
+
+// ERROR: cannot inherit
+// from final class Car
+// class SportsCar extends Car {}
+```
+
+</td>
+<td>
+
+**Allow inheritance.** Anyone can extend the `non-sealed` subtype.
+
+```java
+sealed class Vehicle
+    permits Car, Truck {}
+
+final class Car extends Vehicle {}
+non-sealed class Truck extends Vehicle {}
+
+// OK: Truck is open
+class PickupTruck extends Truck {}
+```
+
+</td>
+<td>
+
+**Restrict inheritance again.** The subtype names its own permitted subtypes.
+
+```java
+sealed class Vehicle
+    permits Car, Truck {}
+
+final class Car extends Vehicle {}
+sealed class Truck extends Vehicle
+    permits PickupTruck {}
+
+final class PickupTruck extends Truck {}
+
+// ERROR: not in Truck's permits
+// class Lorry extends Truck {}
+```
+
+</td>
+</tr>
+</table>
+
+### Rules and restrictions
+
+- **Every permitted subtype must be `final`, `sealed` or `non-sealed`.** Otherwise it is a compile error.
+- **Permitted subtypes must directly extend or implement the sealed type.**
+- **Location.** Permitted subtypes must be in the same module, or in the same package if the code is in the unnamed module.
+- **`permits` can be omitted** when all subtypes are declared in the same source file. The compiler infers them.
+- **Records are implicitly `final`**, so they can implement a sealed interface without extra modifiers. **Enums** can too.
+- **Interfaces.** A sealed interface's subinterfaces can be `sealed` or `non-sealed`, but not `final`. Classes and records that implement it can be `final`, `sealed` or `non-sealed` (records are implicitly `final`).
+- **A sealed class can be `abstract`**, which is common for a base type.
+
+### Example
+
+```java
+// Shape.java
 public sealed interface Shape permits Circle, Square, Rectangle {}
-public final record Circle(double r) implements Shape {}
-public final record Square(double side) implements Shape {}
-public non-sealed class Rectangle implements Shape {}     // open for further extension
 
-static double area(Shape s) {
-    if (s instanceof Circle c)  return Math.PI * c.r() * c.r();
-    if (s instanceof Square sq) return sq.side() * sq.side();
-    return 0;
+record Circle(double r) implements Shape {}          // records are implicitly final
+record Square(double side) implements Shape {}
+non-sealed class Rectangle implements Shape {        // open for further extension
+    double w, h;
 }
 ```
 
-> Sealed + records + pattern matching = algebraic data types in Java.
+Pattern matching with `instanceof` (Java 16+):
+
+```java
+static double area(Shape s) {
+    if (s instanceof Circle c)  return Math.PI * c.r() * c.r();
+    if (s instanceof Square sq) return sq.side() * sq.side();
+    return 0;   // the compiler cannot prove all cases are covered here
+}
+```
+
+Exhaustive `switch` (Java 21+). No `default` is needed, and the compiler reports an error if a permitted subtype is missing:
+
+```java
+static double area(Shape s) {
+    return switch (s) {
+        case Circle c    -> Math.PI * c.r() * c.r();
+        case Square sq   -> sq.side() * sq.side();
+        case Rectangle r -> r.w * r.h;
+    };
+}
+```
+
+> Sealed types + records + pattern matching give you algebraic data types in Java.
+
+### Common compile errors
+
+| Mistake                                                    | Error (wording varies by compiler)                                  |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| Permitted subclass has no `final` / `sealed` / `non-sealed` | `sealed, non-sealed or final modifiers expected`                    |
+| Class extends a sealed type but is not in `permits`        | `class is not allowed to extend sealed class`                       |
+| Extending a `final` subtype                                | `cannot inherit from final`                                         |
+| Listing a class in `permits` that does not extend the type | `invalid permits clause`                                            |
+
+<table>
+<tr>
+<th>When to use</th>
+<th>When not to use</th>
+</tr>
+<tr>
+<td>
+
+- A fixed set of known variants (payment types, shapes, AST nodes, result types)
+- Domain models where `switch` must cover every case
+- Library APIs that must not be extended by outside code
+
+</td>
+<td>
+
+- Types that other teams or plugins are expected to extend
+- Hierarchies that change often, since each new subtype means editing `permits`
+- When you only want immutability (use records or `final` fields)
+
+</td>
+</tr>
+</table>
 
 </details>
 
