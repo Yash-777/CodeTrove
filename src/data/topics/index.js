@@ -264,6 +264,7 @@ export const CATEGORIES = [
     tools: [
       { name: 'Kafka Cluster Simulator', description: 'Produce keyed events and watch partition leaders, replicas, consumer-group offsets, crashes, and rebalancing in a browser-only canvas simulation.', internalTool: 'kafka-simulator', externalUrl: null },
       { name: 'Message Queue Simulator', description: 'Watch producers enqueue messages, consumers pull them, failures retry, and poison messages move to a dead-letter queue in a browser-only simulation.', internalTool: 'message-queue-simulator', externalUrl: null },
+      { name: 'Saga Pattern Simulator', description: 'Run a distributed order workflow in orchestration or choreography mode, inject service failures, and watch compensating transactions restore consistency.', internalTool: 'saga-simulator', externalUrl: null },
     ],
   },
 ];
