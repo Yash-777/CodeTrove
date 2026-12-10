@@ -5,9 +5,17 @@ const VALID_VIEW_MODES = ['auto', 'desktop', 'tablet', 'mobile'];
 
 const ViewModeContext = createContext(null);
 
+function getStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 function readStoredMode() {
   if (typeof window === 'undefined') return 'auto';
-  const stored = window.localStorage.getItem(VIEW_MODE_KEY);
+  const stored = getStorage()?.getItem(VIEW_MODE_KEY);
   return VALID_VIEW_MODES.includes(stored) ? stored : 'auto';
 }
 
@@ -17,7 +25,7 @@ export function ViewModeProvider({ children }) {
   function setViewMode(nextMode) {
     const normalized = VALID_VIEW_MODES.includes(nextMode) ? nextMode : 'auto';
     setViewModeState(normalized);
-    window.localStorage.setItem(VIEW_MODE_KEY, normalized);
+    getStorage()?.setItem(VIEW_MODE_KEY, normalized);
   }
 
   useEffect(() => {

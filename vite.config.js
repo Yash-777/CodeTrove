@@ -28,5 +28,9 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
+    cors: { origin: true },
+  },
+  preview: {
+    cors: { origin: true },
   },
 });

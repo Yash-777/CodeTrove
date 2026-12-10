@@ -41,15 +41,53 @@ button:hover { background: #2854bf; }
 const DEFAULT_JS = `const button = document.querySelector('#hello-button');
 const message = document.querySelector('#message');
 
-button.addEventListener('click', () => {
-  message.textContent = 'Hello from your JavaScript panel.';
-  console.log('Button clicked at', new Date().toLocaleTimeString());
-});
+if (button && message) {
+  button.addEventListener('click', () => {
+    message.textContent = 'Hello from your JavaScript panel.';
+    console.log('Button clicked at', new Date().toLocaleTimeString());
+  });
+} else {
+  console.info('Starter interaction skipped: add #hello-button and #message to the HTML panel.');
+}
 
 console.log('Preview ready');`;
 
 const SAMPLES = {
   starter: { label: 'Starter card', html: DEFAULT_HTML, css: DEFAULT_CSS, js: DEFAULT_JS },
+  fontSizer: {
+    label: 'Font sizer',
+    html: `<p>Some paragraph text</p>
+<h1>some heading 1 text</h1>
+<h2>some heading 2 text</h2>
+
+<a href="#" id="size-12">12</a>
+<a href="#" id="size-14">14</a>
+<a href="#" id="size-16">16</a>`,
+    css: `body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: 1.5em;
+}
+h2 {
+  font-size: 1.2em;
+}`,
+    js: `function makeSizer(size) {
+  return function() {
+    document.body.style.fontSize = size + 'px';
+  };
+}
+
+var size12 = makeSizer(12);
+var size14 = makeSizer(14);
+var size16 = makeSizer(16);
+
+document.getElementById('size-12').onclick = size12;
+document.getElementById('size-14').onclick = size14;
+document.getElementById('size-16').onclick = size16;`,
+  },
   counter: {
     label: 'Live character counter',
     html: `<section class="counter">
@@ -75,8 +113,12 @@ function updateCount() {
   count.textContent = used + ' / ' + writer.maxLength;
   remaining.textContent = (writer.maxLength - used) + ' remaining';
 }
-writer.addEventListener('input', updateCount);
-updateCount();
+if (writer && count && remaining) {
+  writer.addEventListener('input', updateCount);
+  updateCount();
+} else {
+  console.info('Counter interaction skipped: add #writer, #count, and #remaining to the HTML panel.');
+}
     console.log('Counter initialized');`,
   },
   password: {
@@ -128,9 +170,13 @@ function updatePassword() {
   level.style.color = input.value ? colors[Math.max(passed - 1, 0)] : '#64748b';
   document.querySelector('#password-demo-checks').innerHTML = checks.map(([label, test]) => '<li class="' + (test(input.value) ? 'is-met' : '') + '">' + (test(input.value) ? '✓' : '○') + ' ' + label + '</li>').join('');
 }
-input.addEventListener('input', updatePassword);
-toggle.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; toggle.textContent = input.type === 'password' ? 'Show' : 'Hide'; toggle.setAttribute('aria-label', toggle.textContent + ' password'); });
-updatePassword();
+if (input && toggle && level && meter.length) {
+  input.addEventListener('input', updatePassword);
+  toggle.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; toggle.textContent = input.type === 'password' ? 'Show' : 'Hide'; toggle.setAttribute('aria-label', toggle.textContent + ' password'); });
+  updatePassword();
+} else {
+  console.info('Password interaction skipped: restore the password sample HTML.');
+}
 console.log('Password strength meter ready');`,
   },
   gradient: {
@@ -149,11 +195,15 @@ h1 { max-width: 12ch; margin: 1rem 0; font-size: clamp(2.2rem, 7vw, 4.8rem); lin
 p { max-width: 36rem; color: #fffddc; line-height: 1.6; }
 a { color: white; font-weight: 800; }`,
     js: `const hero = document.querySelector('.hero');
-hero.addEventListener('pointermove', (event) => {
-  const x = Math.round((event.offsetX / hero.offsetWidth) * 100);
-  const y = Math.round((event.offsetY / hero.offsetHeight) * 100);
-  hero.style.background = \`radial-gradient(circle at \${x}% \${y}%, #21d4fd, #7c4dff 45%, #ff7a59)\`;
-});
+if (hero) {
+  hero.addEventListener('pointermove', (event) => {
+    const x = Math.round((event.offsetX / hero.offsetWidth) * 100);
+    const y = Math.round((event.offsetY / hero.offsetHeight) * 100);
+    hero.style.background = \`radial-gradient(circle at \${x}% \${y}%, #21d4fd, #7c4dff 45%, #ff7a59)\`;
+  });
+} else {
+  console.info('Gradient interaction skipped: add a .hero element to the HTML panel.');
+}
 console.log('Move your pointer over the card');`,
   },
 };
@@ -171,7 +221,8 @@ function buildPreview(html, cssText, jsText) {
   const safeJs = protectScriptEnd(jsText);
   const consoleBridge = `<script>(function(){const send=(level,args)=>parent.postMessage({source:'codetrove-playground',level,args:args.map((value)=>{try{return typeof value==='string'?value:JSON.stringify(value)}catch{return String(value)}})},'*');['log','info','warn','error'].forEach(level=>{const original=console[level];console[level]=(...args)=>{send(level,args);original(...args)}})})();</script>`;
   const runtime = `<script>try{${safeJs}}catch(error){window.parent.postMessage({source:'codetrove-playground',level:'error',args:[error.stack || error.message]},'*')}</script>`;
-  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${safeCss}</style></head><body>${safeHtml}${consoleBridge}${runtime}</body></html>`;
+  const localLinkGuard = `<script>document.addEventListener('click',function(event){const link=event.target.closest('a[href="#"]');if(link){event.preventDefault();}});</script>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${safeCss}</style></head><body>${safeHtml}${consoleBridge}${runtime}${localLinkGuard}</body></html>`;
 }
 
 export default function WebPlaygroundPage() {

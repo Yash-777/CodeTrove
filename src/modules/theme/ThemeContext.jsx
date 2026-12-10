@@ -11,8 +11,16 @@ const STORAGE_KEY = 'codetrove_theme';
 const ThemeContext = createContext(null);
 const VALID_THEMES = ['light', 'dark', 'system'];
 
+function getStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 function getStoredTheme() {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = getStorage()?.getItem(STORAGE_KEY);
   return VALID_THEMES.includes(stored) ? stored : 'system';
 }
 
@@ -27,7 +35,7 @@ export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(getStoredTheme);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, theme);
+    getStorage()?.setItem(STORAGE_KEY, theme);
     document.documentElement.setAttribute('data-theme', resolveTheme(theme));
 
     if (theme !== 'system') return undefined;
