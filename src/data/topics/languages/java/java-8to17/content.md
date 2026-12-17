@@ -2324,9 +2324,22 @@ Every permitted subtype must use exactly one of these modifiers:
 
 | Keyword      | Meaning                                         | Further inheritance            |
 | ------------ | ----------------------------------------------- | ------------------------------ |
-| `sealed`     | Restricts its own subtypes again with `permits` | Only the listed subtypes       |
-| `final`      | Closes the hierarchy at this class              | None                           |
-| `non-sealed` | Opens the hierarchy again                       | Any class can extend it        |
+| `sealed`     | Restricts its own subtypes again with `permits` | Only the listed subtypes<br/>Restricts permitted subclasses       |
+| `final`      | Closes the hierarchy at this class              | None<br/>Prevents inheritance  |
+| `non-sealed` | Opens the hierarchy again                       | Any class can extend it<br/>Allows unrestricted inheritance by further subclasses.        |
+
+<details>
+<summary>Where can you use Sealed Classes in real-time applications?</summary>
+
+They are useful for modeling restricted business types such as:
+
+ * Payment types.
+ * Order states.
+ * Notification types.
+ * Transaction results.
+ * API response variants.
+
+</details>
 
 ### The three options
 
@@ -2693,81 +2706,10 @@ They restrict who can extend or implement a type. This makes a domain model expl
 
 ---
 
-Java 17 – Records and Sealed Classes
-
-<details>
-<summary>1. What is a Record in Java 17?</summary>
-
-A Record is a special class designed to represent immutable-style data carriers with less boilerplate code.
-
-It automatically generates a canonical constructor, accessors, equals(), hashCode(), and toString().
-
-</details>
-
-<details>
-<summary>2. How do you use Records as REST API DTOs?</summary>
-
-public record EmployeeRequest(
-    String name,
-    String email,
-    double salary
-) {}
-
-Spring Boot can use records as request and response DTOs through Jackson serialization and deserialization.
-
-</details>
-
-<details>
-<summary>3. Can Records contain methods and validation?</summary>
-
-Yes. Records can contain custom methods, static members, and constructors, including compact constructors for validation.
-
-</details>
-
-<details>
-<summary>4. What is a Sealed Class?</summary>
-
-A sealed class restricts which classes can directly extend it using the permits keyword.
-
-It is useful when a domain has a controlled set of possible subtypes.
-
-</details>
-
-<details>
-<summary>5. Explain sealed, non-sealed, and final.</summary>
-
-sealed: Restricts permitted subclasses.
-
-final: Prevents inheritance.
-
-non-sealed: Allows unrestricted inheritance by further subclasses.
-
-</details>
-
-<details>
-<summary>6. Where can you use Sealed Classes in real-time applications?</summary>
-
-They are useful for modeling restricted business types such as:
-
-Payment types.
-
-Order states.
-
-Notification types.
-
-Transaction results.
-
-API response variants.
-
-</details>
-
-<details>
-<summary>7. Can Records implement interfaces?</summary>
-
-Yes. Records cannot extend another class because they implicitly extend java.lang.Record, but they can implement multiple interfaces.
-
-</details>
-
 ## References
 
-[Oracle Java language enhancements](https://docs.oracle.com/javase/8/docs/technotes/guides/language/enhancements.html) · [Oracle Java language changes by release](https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html) · [Oracle Java language changes summary](https://docs.oracle.com/en/java/javase/25/language/java-language-changes-summary.html) · [Java 8 `java.time` API](https://docs.oracle.com/javase/8/docs/api/java/time/package-summary.html) · [Trying Out Lambda Expressions in the Eclipse IDE (Oracle)](https://www.oracle.com/technical-resources/articles/java/lambda.html) · [MyWorld Wiki: Java 8](https://github.com/Yash-777/MyWorld/wiki/Java-8)
+ * [Oracle Java language enhancements](https://docs.oracle.com/javase/8/docs/technotes/guides/language/enhancements.html)
+ * [Oracle Java language changes by release](https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html)
+ * [Oracle Java language changes summary](https://docs.oracle.com/en/java/javase/25/language/java-language-changes-summary.html)
+ * [Java 8 `java.time` API](https://docs.oracle.com/javase/8/docs/api/java/time/package-summary.html)
+ * [Trying Out Lambda Expressions in the Eclipse IDE (Oracle)](https://www.oracle.com/technical-resources/articles/java/lambda.html)
