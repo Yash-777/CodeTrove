@@ -18,57 +18,9 @@ The **entry point** is the place where execution begins for the selected executi
 
 A function named `main` is a convention or runtime contract, not a universal rule. For example, Java requires a launcher-compatible static method, while Python can run a file without defining any function.
 
-## CodeTrove language tabs
-
-Use a `codetrove-example` fenced block when the same concept has implementations in several languages. CodeTrove renders each nested fenced block as a tab and keeps the language label with the matching syntax highlighter.
-
-````codetrove-example
-
-```java
-public class Main {
-    public static void main(String[] args) {
-        System.out.println("Hello from Java");
-    }
-}
-```
-
-```javascript
-console.log("Hello from JavaScript");
-```
-
-```c++
-#include <iostream>
-
-int main() {
-    std::cout << "Hello from C++" << std::endl;
-}
-```
-
-```python
-print("Hello from Python")
-```
-
-````
-
-Add `runnable` after a language name to use the same CodeTrove editor and compiler that powers ` ```javascript runnable ` blocks elsewhere in the documentation. Only the selected tab is mounted, so its editor state and output stay separate from the other languages.
-
-````codetrove-example
-
-```java runnable
-public class Main {
-    public static void main(String[] args) {
-        System.out.println("Java is running in CodeTrove");
-    }
-}
-```
-
-```javascript runnable
-console.log("JavaScript is running in CodeTrove");
-```
-
-````
-
 ### Examples
+
+````codetrove-example
 
 ```java
 public class Main {
@@ -92,6 +44,8 @@ print("Python starts at the first top-level statement")
 if __name__ == "__main__":
     print("This block is a common script-entry convention")
 ```
+
+````
 
 ## Why do we need variables?
 

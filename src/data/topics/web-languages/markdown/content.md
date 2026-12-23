@@ -913,6 +913,56 @@ A table needs a separator row. Pipes must be balanced, and a literal pipe must b
 
 Use a fenced code block with a language identifier. If the sample contains the same fence marker, increase the outer fence length. Avoid mixing tabs and spaces in examples where indentation is meaningful.
 
+## CodeTrove language tabs
+
+Use a `codetrove-example` fenced block when the same concept has implementations in several languages. CodeTrove renders each nested fenced block as a tab and keeps the language label with the matching syntax highlighter.
+
+````codetrove-example
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello from Java");
+    }
+}
+```
+
+```javascript
+console.log("Hello from JavaScript");
+```
+
+```c++
+#include <iostream>
+
+int main() {
+    std::cout << "Hello from C++" << std::endl;
+}
+```
+
+```python
+print("Hello from Python")
+```
+
+````
+
+Add `runnable` after a language name to use the same CodeTrove editor and compiler that powers ` ```javascript runnable ` blocks elsewhere in the documentation. Only the selected tab is mounted, so its editor state and output stay separate from the other languages.
+
+````codetrove-example
+
+```java runnable
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Java is running in CodeTrove");
+    }
+}
+```
+
+```javascript runnable
+console.log("JavaScript is running in CodeTrove");
+```
+
+````
+
 ## A practical Markdown authoring checklist
 
 - [ ] Start with one clear H1 title.
