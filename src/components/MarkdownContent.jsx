@@ -119,7 +119,10 @@ function normalizeCodeLanguage(language = '') {
 
 function parseCodeTroveExample(value) {
   const blocks = [];
-  const blockPattern = /```([^\s`]+)(?:\s+([^\n`]+))?\s*\n([\s\S]*?)\n```/g;
+  // Metadata is separated from the language by spaces/tabs only. Using `\s+`
+  // here also matches the line break and consumes the first source line when
+  // a block has no metadata, e.g. ```java\npublic class Main {`.
+  const blockPattern = /```([^\s`]+)(?:[ \t]+([^\n`]+))?[ \t]*\n([\s\S]*?)\n```/g;
   let match;
   while ((match = blockPattern.exec(value)) !== null) {
     blocks.push({ language: normalizeCodeLanguage(match[1]), meta: (match[2] || '').trim(), source: match[3].replace(/\n$/, '') });
