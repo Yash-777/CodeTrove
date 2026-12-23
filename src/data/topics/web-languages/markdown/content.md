@@ -915,9 +915,9 @@ Use a fenced code block with a language identifier. If the sample contains the s
 
 ## CodeTrove language tabs
 
-Use a `codetrove-example` fenced block when the same concept has implementations in several languages. CodeTrove renders each nested fenced block as a tab and keeps the language label with the matching syntax highlighter.
+Use `codetrove-multilanguage` when each tab is a different language. CodeTrove renders the language names as tabs and uses the matching syntax highlighter.
 
-````codetrove-example
+````codetrove-multilanguage
 
 ```java
 public class Main {
@@ -945,9 +945,9 @@ print("Hello from Python")
 
 ````
 
-Add `runnable` after a language name to use the same CodeTrove editor and compiler that powers ` ```javascript runnable ` blocks elsewhere in the documentation. Only the selected tab is mounted, so its editor state and output stay separate from the other languages.
+Add `runnable` after a language name to use the same CodeTrove editor and compiler that powers ordinary runnable blocks. Only the selected tab is mounted, so its editor state and output stay separate from the other languages.
 
-````codetrove-example
+````codetrove-multilanguage
 
 ```java runnable
 public class Main {
@@ -959,6 +959,28 @@ public class Main {
 
 ```javascript runnable
 console.log("JavaScript is running in CodeTrove");
+```
+
+````
+
+Use `codetrove-samelanguage` when several files use the same language. Add `[file:name]` to each inner fence to make the file name the tab label.
+
+````codetrove-samelanguage
+
+```java [file:main]
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Main entry point");
+    }
+}
+```
+
+```java [file:test]
+public class MainTest {
+    static void verifyGreeting() {
+        System.out.println("Test file");
+    }
+}
 ```
 
 ````

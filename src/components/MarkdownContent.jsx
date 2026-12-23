@@ -101,6 +101,9 @@ function normalizeRunnableLanguage(language = '') {
   const value = language.toLowerCase();
   if (value === 'ts' || value === 'typescript') return 'typescript';
   if (value === 'kt' || value === 'kotlin') return 'kotlin';
+  if (value === 'py' || value === 'python') return 'python';
+  if (value === 'c++' || value === 'cpp') return 'cpp';
+  if (value === 'c') return 'c';
   if (value === 'java') return 'java';
   return 'javascript';
 }
@@ -117,7 +120,7 @@ function normalizeCodeLanguage(language = '') {
   return value || 'text';
 }
 
-function parseCodeTroveExample(value) {
+function parseCodeTroveBlocks(value) {
   const blocks = [];
   // Metadata is separated from the language by spaces/tabs only. Using `\s+`
   // here also matches the line break and consumes the first source line when
@@ -130,28 +133,37 @@ function parseCodeTroveExample(value) {
   return blocks;
 }
 
-function CodeTroveExample({ value }) {
-  const blocks = parseCodeTroveExample(value);
+function parseCodeTroveMeta(meta = '') {
+  const fileMatch = meta.match(/\[file\s*:\s*([^\]]+)\]/i);
+  return { isRunnable: /(?:^|\s)runnable(?:\s|$)/.test(meta), file: fileMatch?.[1]?.trim() || '' };
+}
+
+function codeLanguageLabel(language) {
+  if (language === 'javascript') return 'JavaScript';
+  if (language === 'cpp') return 'C++';
+  return language ? language[0].toUpperCase() + language.slice(1) : 'Code';
+}
+
+function CodeTroveExample({ value, mode = 'multilanguage' }) {
+  const blocks = parseCodeTroveBlocks(value);
   const [activeIndex, setActiveIndex] = useState(0);
   const activeBlock = blocks[activeIndex] || blocks[0];
   if (!activeBlock) return null;
-  const isRunnable = /(?:^|\s)runnable(?:\s|$)/.test(activeBlock.meta);
-  const label = activeBlock.language === 'javascript'
-    ? 'JavaScript'
-    : activeBlock.language === 'cpp'
-      ? 'C++'
-      : activeBlock.language[0].toUpperCase() + activeBlock.language.slice(1);
+  const activeMeta = parseCodeTroveMeta(activeBlock.meta);
+  const isSameLanguage = mode === 'samelanguage';
+  const activeLabel = isSameLanguage ? (activeMeta.file || `Example ${activeIndex + 1}`) : codeLanguageLabel(activeBlock.language);
 
   return (
-    <section className="markdown-codetrove-example" aria-label="CodeTrove language example">
+    <section className={`markdown-codetrove-example markdown-codetrove-example--${mode}`} aria-label={`CodeTrove ${isSameLanguage ? 'file' : 'language'} example`}>
       <div className="markdown-codetrove-example__tabs" role="tablist" aria-label="Choose a language">
         {blocks.map((block, index) => {
-          const blockLabel = block.language === 'javascript' ? 'JavaScript' : block.language === 'cpp' ? 'C++' : block.language[0].toUpperCase() + block.language.slice(1);
-          return <button key={`${block.language}-${index}`} type="button" role="tab" aria-selected={index === activeIndex} className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)}>{blockLabel}{/(?:^|\s)runnable(?:\s|$)/.test(block.meta) && <span className="markdown-codetrove-example__runnable">Run</span>}</button>;
+          const blockMeta = parseCodeTroveMeta(block.meta);
+          const blockLabel = isSameLanguage ? (blockMeta.file || `Example ${index + 1}`) : codeLanguageLabel(block.language);
+          return <button key={`${block.language}-${blockMeta.file}-${index}`} type="button" role="tab" aria-selected={index === activeIndex} className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)}>{blockLabel}{blockMeta.isRunnable && <span className="markdown-codetrove-example__runnable">Run</span>}</button>;
         })}
       </div>
-      <div className="markdown-codetrove-example__panel" role="tabpanel" aria-label={`${label} example`}>
-        {isRunnable ? <RunnableCode key={`${activeBlock.language}:${activeBlock.source}`} initial={activeBlock.source} language={activeBlock.language} /> : <SyntaxHighlighter style={oneDark} language={activeBlock.language} className="markdown-code-block">{activeBlock.source}</SyntaxHighlighter>}
+      <div className="markdown-codetrove-example__panel" role="tabpanel" aria-label={`${activeLabel} example`}>
+        {activeMeta.isRunnable ? <RunnableCode key={`${activeBlock.language}:${activeBlock.source}`} initial={activeBlock.source} language={activeBlock.language} /> : <SyntaxHighlighter style={oneDark} language={activeBlock.language} className="markdown-code-block">{activeBlock.source}</SyntaxHighlighter>}
       </div>
     </section>
   );
@@ -219,10 +231,11 @@ function MarkdownCode({ inline, className, children, node, ...props }) {
   const language = match ? match[1] : 'text';
   const meta = node?.data?.meta || node?.properties?.meta || '';
   const normalizedLanguage = normalizeRunnableLanguage(language);
-  const isRunnable = !inline && ['js', 'javascript', 'ts', 'typescript', 'kt', 'kotlin', 'java'].includes(language.toLowerCase()) && /(?:^|\s)runnable(?:\s|$)/.test(String(meta));
+  const isRunnable = !inline && ['c', 'c++', 'cpp', 'js', 'javascript', 'ts', 'typescript', 'kt', 'kotlin', 'java', 'py', 'python'].includes(language.toLowerCase()) && /(?:^|\s)runnable(?:\s|$)/.test(String(meta));
 
-  if (!inline && language.toLowerCase() === 'codetrove-example') {
-    return <CodeTroveExample value={String(children).replace(/\n$/, '')} />;
+  if (!inline && ['codetrove-example', 'codetrove-multilanguage', 'codetrove-samelanguage'].includes(language.toLowerCase())) {
+    const mode = language.toLowerCase() === 'codetrove-samelanguage' ? 'samelanguage' : 'multilanguage';
+    return <CodeTroveExample value={String(children).replace(/\n$/, '')} mode={mode} />;
   }
 
   if (!inline && language.toLowerCase() === 'mermaid') {
