@@ -9,6 +9,7 @@
  */
 
 import ReactMarkdown from 'react-markdown';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -104,6 +105,55 @@ function normalizeRunnableLanguage(language = '') {
   return 'javascript';
 }
 
+function normalizeCodeLanguage(language = '') {
+  const value = language.toLowerCase();
+  if (value === 'js' || value === 'javascript') return 'javascript';
+  if (value === 'ts' || value === 'typescript') return 'typescript';
+  if (value === 'kt' || value === 'kotlin') return 'kotlin';
+  if (value === 'py' || value === 'python') return 'python';
+  if (value === 'c++' || value === 'cpp') return 'cpp';
+  if (value === 'c') return 'c';
+  if (value === 'java') return 'java';
+  return value || 'text';
+}
+
+function parseCodeTroveExample(value) {
+  const blocks = [];
+  const blockPattern = /```([^\s`]+)(?:\s+([^\n`]+))?\s*\n([\s\S]*?)\n```/g;
+  let match;
+  while ((match = blockPattern.exec(value)) !== null) {
+    blocks.push({ language: normalizeCodeLanguage(match[1]), meta: (match[2] || '').trim(), source: match[3].replace(/\n$/, '') });
+  }
+  return blocks;
+}
+
+function CodeTroveExample({ value }) {
+  const blocks = parseCodeTroveExample(value);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeBlock = blocks[activeIndex] || blocks[0];
+  if (!activeBlock) return null;
+  const isRunnable = /(?:^|\s)runnable(?:\s|$)/.test(activeBlock.meta);
+  const label = activeBlock.language === 'javascript'
+    ? 'JavaScript'
+    : activeBlock.language === 'cpp'
+      ? 'C++'
+      : activeBlock.language[0].toUpperCase() + activeBlock.language.slice(1);
+
+  return (
+    <section className="markdown-codetrove-example" aria-label="CodeTrove language example">
+      <div className="markdown-codetrove-example__tabs" role="tablist" aria-label="Choose a language">
+        {blocks.map((block, index) => {
+          const blockLabel = block.language === 'javascript' ? 'JavaScript' : block.language === 'cpp' ? 'C++' : block.language[0].toUpperCase() + block.language.slice(1);
+          return <button key={`${block.language}-${index}`} type="button" role="tab" aria-selected={index === activeIndex} className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)}>{blockLabel}{/(?:^|\s)runnable(?:\s|$)/.test(block.meta) && <span className="markdown-codetrove-example__runnable">Run</span>}</button>;
+        })}
+      </div>
+      <div className="markdown-codetrove-example__panel" role="tabpanel" aria-label={`${label} example`}>
+        {isRunnable ? <RunnableCode key={`${activeBlock.language}:${activeBlock.source}`} initial={activeBlock.source} language={activeBlock.language} /> : <SyntaxHighlighter style={oneDark} language={activeBlock.language} className="markdown-code-block">{activeBlock.source}</SyntaxHighlighter>}
+      </div>
+    </section>
+  );
+}
+
 // GitHub Pages serves this project below /CodeTrove/, while local Vite serves
 // it at /. Strip Vite's public/ source-directory prefix and resolve the asset
 // against the configured base so the same Markdown works in both environments.
@@ -167,6 +217,10 @@ function MarkdownCode({ inline, className, children, node, ...props }) {
   const meta = node?.data?.meta || node?.properties?.meta || '';
   const normalizedLanguage = normalizeRunnableLanguage(language);
   const isRunnable = !inline && ['js', 'javascript', 'ts', 'typescript', 'kt', 'kotlin', 'java'].includes(language.toLowerCase()) && /(?:^|\s)runnable(?:\s|$)/.test(String(meta));
+
+  if (!inline && language.toLowerCase() === 'codetrove-example') {
+    return <CodeTroveExample value={String(children).replace(/\n$/, '')} />;
+  }
 
   if (!inline && language.toLowerCase() === 'mermaid') {
     return <MermaidDiagram chart={String(children).replace(/\n$/, '')} />;

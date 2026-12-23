@@ -29,7 +29,7 @@
 
 .markdown-p { font-size: 1rem; line-height: 1.6; margin: 0.75rem 0; color: var(--color-text-primary); }
 .markdown-ul,
-.markdown-ol { 
+.markdown-ol {
   /* margin: 1rem 0; padding-left: 2rem; */
   background: var(--tint);
   border-radius: 8px;
@@ -58,6 +58,64 @@
   margin: 1rem 0;
   overflow-x: auto;
   font-size: 0.9rem;
+}
+
+.markdown-codetrove-example {
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-paper);
+}
+
+.markdown-codetrove-example__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+}
+
+.markdown-codetrove-example__tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.markdown-codetrove-example__tabs button:hover,
+.markdown-codetrove-example__tabs button.is-active {
+  background: var(--color-paper);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.markdown-codetrove-example__tabs button.is-active { color: var(--color-accent); }
+
+.markdown-codetrove-example__runnable {
+  padding: 0.12rem 0.32rem;
+  border-radius: 4px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.markdown-codetrove-example__panel > .markdown-code-block,
+.markdown-codetrove-example__panel > .runnable-code {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .markdown-pre {
@@ -301,4 +359,4 @@ details[open]>summary{border-bottom:1px solid var(--line)}
 /* HTML tables that put the header <tr> inside <tbody>: don't tint it */
 .markdown-tbody .markdown-tr:has(> .markdown-th) { background: transparent; }
 
-/* code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em} markdown-inline-code */
+/* code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em} markdown-inline-code */
