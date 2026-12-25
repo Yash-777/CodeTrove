@@ -2353,28 +2353,62 @@ public class Main {
 
 </details>
 
-<details><summary>⭐ Race condition: fix a shared counter (synchronized vs AtomicInteger)</summary>
+<details><summary>⭐⭐ Race condition: fix a shared counter (synchronized vs AtomicInteger)</summary>
 
 `count++` is not atomic, so two threads can lose updates. Fix it with `synchronized` or an `AtomicInteger`.
 
 ```java runnable
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class Main {
+public class RaceConditionDemo {
+
     static int unsafeCount = 0;
     static int safeCount = 0;
     static AtomicInteger atomicCount = new AtomicInteger();
 
+    static ConcurrentHashMap<String, Integer> map = new ConcurrentHashMap<>();
+    static ConcurrentHashMap<String, AtomicInteger> atomicMap = new ConcurrentHashMap<>();
+
     static synchronized void incrementSafe() { safeCount++; }
 
     public static void main(String[] args) throws Exception {
-        runTwoThreads(() -> { for (int i = 0; i < 10000; i++) unsafeCount++; });
-        runTwoThreads(() -> { for (int i = 0; i < 10000; i++) incrementSafe(); });
-        runTwoThreads(() -> { for (int i = 0; i < 10000; i++) atomicCount.incrementAndGet(); });
+        static loopCount = 10000;
 
-        System.out.println("Unsynchronized: " + unsafeCount);   // varies on every run, often less than 20000 -> updates are lost
-        System.out.println("Synchronized  : " + safeCount);     // 20000 -> only one thread at a time runs the method
-        System.out.println("AtomicInteger : " + atomicCount.get());   // 20000 -> lock-free atomic increment
+        // 1. Unsynchronized: Race condition
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) unsafeCount++; });
+
+        // 2. Synchronized: Thread-safe
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) incrementSafe(); });
+
+        // 3. AtomicInteger: Thread-safe
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) atomicCount.incrementAndGet(); });
+
+        // 4. ConcurrentHashMap: Unsafe get() + put()
+        map.put("count", 0);
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) map.put("count", map.get("count") + 1); });
+
+        // 5. ConcurrentHashMap: Atomic merge()
+        map.put("mergeCount", 0);
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) map.merge("mergeCount", 1, Integer::sum); });
+
+        // 6. ConcurrentHashMap: Atomic compute()
+        map.put("computeCount", 0);
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) map.compute("computeCount", (key, value) -> value + 1); });
+
+        // 7. ConcurrentHashMap + AtomicInteger
+        atomicMap.put("count", new AtomicInteger());
+        runTwoThreads(() -> { for (int i = 0; i < loopCount; i++) atomicMap.get("count").incrementAndGet(); });
+
+        // Results
+        System.out.println("Expected count            : "+ (loopCount * 2));
+        System.out.println("Unsynchronized            : " + unsafeCount);             // May be less than 20000 -> lost updates
+        System.out.println("Synchronized              : " + safeCount);               // 20000 -> mutual exclusion
+        System.out.println("AtomicInteger             : " + atomicCount.get());       // 20000 -> atomic increment
+        System.out.println("ConcurrentHashMap get+put : " + map.get("count"));        // May be less than 20000 -> compound operation is not atomic
+        System.out.println("ConcurrentHashMap merge   : " + map.get("mergeCount"));   // 20000 -> atomic per-key update
+        System.out.println("ConcurrentHashMap compute : " + map.get("computeCount")); // 20000 -> atomic per-key update
+        System.out.println("CHM + AtomicInteger       : " + atomicMap.get("count"));  // Atomic counter inside concurrent map
     }
 
     static void runTwoThreads(Runnable task) throws InterruptedException {
@@ -2384,6 +2418,8 @@ public class Main {
     }
 }
 ```
+
+> Note: ConcurrentHashMap protects individual map operations. get() + put() is not atomic, whereas merge() and compute() provide atomic per-key updates.
 
 </details>
 
