@@ -139,20 +139,20 @@ const tree = [
       { key: 'sql', label: 'SQL – NoSQL', contentKey: 'interview-prep/sql', pages: {'sql-interview-questions': 'Sql Interview Questions', 'joins-and-indexes': 'Joins And Indexes', 'transactions-and-locking': 'Transactions And Locking', 'query-tuning': 'Query Tuning'} },
       { key: 'microservices', label: 'Microservices', children: [
         { key: 'project-flow', label: 'Project Flow & Architecture', pages: {'microservice-project-flow-architecture': 'Microservice Project Flow Architecture', 'microservice-architecture-deep-dive': {label: 'Microservice Architecture Deep Dive', contentKey: 'interview-prep/microservices/project-flow/microservice-architecture-deep-dive'}}, children: [
-          { key: 'api-gateway-idempotency', label: 'API Gateway & Idempotency', pages: {'api-gateway-idempotency': 'Api Gateway Idempotency'} },
+          { key: 'api-gateway-idempotency', label: 'API Gateway & Idempotency', /* pages: {'api-gateway-idempotency': 'Api Gateway Idempotency'} */ },
           { key: 'eureka-service-discovery', label: 'Eureka Service Discovery (Registry)', children: [
-            { key: 'mechanics-client-lifecycle', label: 'Eureka Server Mechanics & Client Lifecycle', pages: {'eureka-mechanics-client-lifecycle': 'Eureka Mechanics Client Lifecycle'} },
-            { key: 'resilience-failure-scenarios', label: 'Resilience & Failure Scenarios', pages: {'eureka-resilience-failure-scenarios': 'Eureka Resilience Failure Scenarios'} },
-            { key: 'eureka-vs-zookeeper-consul', label: 'Eureka vs Zookeeper / Consul', pages: {'eureka-vs-zookeeper-consul': 'Eureka Vs Zookeeper Consul'} },
+            { key: 'mechanics-client-lifecycle', label: 'Eureka Server Mechanics & Client Lifecycle', /* pages: {'eureka-mechanics-client-lifecycle': 'Eureka Mechanics Client Lifecycle'} */ },
+            { key: 'resilience-failure-scenarios', label: 'Resilience & Failure Scenarios', /* pages: {'eureka-resilience-failure-scenarios': 'Eureka Resilience Failure Scenarios'} */ },
+            { key: 'eureka-vs-zookeeper-consul', label: 'Eureka vs Zookeeper / Consul', /* pages: {'eureka-vs-zookeeper-consul': 'Eureka Vs Zookeeper Consul'} */ },
           ] },
-          { key: 'zipkin-sleuth', label: 'Zipkin & Sleuth', pages: {'zipkin-sleuth': 'Zipkin Sleuth'} },
+          { key: 'zipkin-sleuth', label: 'Zipkin & Sleuth', /* pages: {'zipkin-sleuth': 'Zipkin Sleuth'} */ },
           { key: 'kafka', label: 'Kafka', contentKey: 'messaging/kafka/interview' },
           { key: 'saga-pattern', label: 'Saga Design Pattern', children: [
-            { key: 'choreography', label: 'Choreography (Decentralized)', pages: {'saga-choreography': 'Saga Choreography'} },
-            { key: 'orchestration', label: 'Orchestration (Centralized)', pages: {'saga-orchestration': 'Saga Orchestration'} },
+            { key: 'choreography', label: 'Choreography (Decentralized)', /* pages: {'saga-choreography': 'Saga Choreography'} */ },
+            { key: 'orchestration', label: 'Orchestration (Centralized)', /* pages: {'saga-orchestration': 'Saga Orchestration'} */ },
           ] },
           { key: 'config-server-vault', label: 'Config Server vs Vault' },
-          { key: 'circuit-breaker-fallback', label: 'Circuit Breaker & Fallback', pages: {'circuit-breaker-fallback': 'Circuit Breaker Fallback'} },
+          { key: 'circuit-breaker-fallback', label: 'Circuit Breaker & Fallback', /* pages: {'circuit-breaker-fallback': 'Circuit Breaker Fallback'} */ },
         ] },
         { key: 'distributed-systems', label: 'Distributed Systems', pages: {'service-discovery': 'Service Discovery', 'config-server-vault': 'Config Server Vault', 'circuit-breaker': 'Circuit Breaker', 'distributed-tracing': 'Distributed Tracing', 'metrics-observability': 'Metrics Observability'} },
         /* { key: 'messaging', label: 'Messaging', pages: {'kafka': 'Kafka', 'kafka-transactions': 'Kafka Transactions', 'message-brokers': 'Message Brokers'} }, */

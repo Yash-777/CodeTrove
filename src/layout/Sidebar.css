@@ -338,7 +338,7 @@
 @media (max-width: 720px) {
   .sidebar {
     width: 100%;
-    max-height: min(48vh, 28rem);
+    /* max-height: min(48vh, 28rem); */
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
   }
