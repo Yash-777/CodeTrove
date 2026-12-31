@@ -49,10 +49,136 @@ public class Main {
 }
 ```
 
+----
+
+# Reading Input in Java
+
+## Short description
+
+| Way | What it does | Drawback |
+|---|---|---|
+| `Scanner` | Reads tokens and lines, converts types | Slow on large input; `nextInt()` leaves the line break behind |
+| `BufferedReader` | Reads buffered lines, fast | Strings only; `IOException` must be handled |
+| `-D` system property | Passes settings at JVM start | Not runtime console input; values may be visible in process lists |
+| `System.console()` | Passwords without echo | Can be `null`, for example in some IDEs |
+| `System.in.read()` | Raw bytes | No lines or types; non-ASCII needs decoding |
+| `IO.readln()` | Short programs | Needs Java 25+; returns text only |
+
+````codetrove-samelanguage
+
+```java [file:ScannerTest.java]
+import java.util.Scanner;
+
+public class ScannerTest {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();                       // consume the rest of the line
+        System.out.print("Full name: ");
+        String name = sc.nextLine();
+        System.out.println(name + " is " + age);
+    }
+}
+```
+
+```java [file:BufferedReaderTest.java]
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+public class BufferedReaderTest {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        System.out.println("Numbers, one per line. Blank line to finish.");
+        long sum = 0;
+        String line;
+        while ((line = br.readLine()) != null && !line.isBlank()) {
+            sum += Long.parseLong(line.trim());
+        }
+        System.out.println("Sum = " + sum);
+    }
+}
+```
+
+```java [file:SystemVarsTest.java]
+public class SystemVarsTest {
+    public static void main(String[] args) {
+        String env = System.getProperty("env", "dev");
+        int port = Integer.getInteger("port", 8080);
+        System.out.println("env=" + env + ", port=" + port);
+        // run: java -Denv=prod -Dport=9090 SystemVarsTest.java
+    }
+}
+```
+
+```java [file:ConsoleTest.java]
+import java.io.Console;
+import java.util.Arrays;
+
+public class ConsoleTest {
+    public static void main(String[] args) {
+        Console console = System.console();
+        if (console == null) {
+            System.out.println("No console available");
+            return;
+        }
+        String user = console.readLine("User: ");
+        char[] password = console.readPassword("Password: ");
+        System.out.println("Hello " + user + ", password length " + password.length);
+        Arrays.fill(password, ' ');          // wipe it after use
+    }
+}
+```
+
+```java [file:SystemInTest.java]
+import java.io.IOException;
+
+public class SystemInTest {
+    public static void main(String[] args) throws IOException {
+        System.out.print("Type text: ");
+        int b;
+        while ((b = System.in.read()) != -1 && b != '\n') {
+            System.out.print((char) b);      // ASCII only
+        }
+        System.out.println();
+    }
+}
+```
+
+```java [file:IoTest.java]
+public class IoTest {
+    public static void main(String[] args) {
+        String name = IO.readln("Name: ");   // Java 25+
+        IO.println("Hello " + name);
+    }
+}
+```
+
+````
+
+## Why are there different ways?
+
+They were added at different times for different needs.
+
+| Need | Choose |
+|---|---|
+| Easy parsing of numbers and words | `Scanner` |
+| Speed with many lines | `BufferedReader` |
+| Hidden password entry | `Console` |
+| Byte-level control | `System.in` |
+| Beginner-friendly code | `IO` |
+| Configuration before the program runs | `-D` or `args` |
+
+**Common drawback:** `Scanner`, `BufferedReader` and `System.in` share one input stream. `Scanner` and `BufferedReader` read ahead, so mixing them can lose input. Pick one, and do not close it if you still need `System.in`.
+
+
+----
+
 > [!NOTE]
 > Java code uses [Wandbox](https://wandbox.org) by default. The current public Wandbox compiler list advertises **Java 22 (OpenJDK 22+36)** and **Java 21 (OpenJDK 21+35)**; the dropdown is loaded from Wandbox at runtime so it does not claim versions the service no longer offers. Java boxes need an internet connection and send the snippet text and STDIN to the selected service.
 
-## Java execution APIs
+<details><summary>Java execution APIs</summary>
 
 ### Wandbox — default
 
@@ -107,5 +233,7 @@ POST https://emkc.org/api/v2/piston/execute
 The request contains `language: "java"`, the selected `version`, a `files` array, STDIN, and compile/run time limits. Piston returns a `compile` object when compilation produces output and a `run` object containing `stdout`, `stderr`, `output`, `code`, and `signal`. The public endpoint currently responds with `401 Unauthorized` for execution requests, so it is documented as a self-hosting candidate rather than added to the public provider selector. A self-hosted Piston endpoint is recommended for production use; it would need an endpoint/auth configuration before being enabled in CodeTrove.
 
 Sources: [Piston repository](https://github.com/engineer-man/piston) · [Piston API v2 documentation](https://github.com/engineer-man/piston/blob/master/docs/api-v2.md) · [Judge0 repository](https://github.com/judge0/judge0) · [Judge0 CE API docs](https://ce.judge0.com/)
+
+</details>
 
 See the [Java playground](#/build/compiler?lang=java) for STDIN input and the API/version selectors.

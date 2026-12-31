@@ -741,6 +741,378 @@ Tip: set `logging.level.org.springframework.beans=TRACE` to see "Creating shared
 
 </details>
 
+## 3. Spring `@Enable…` annotations (no Spring Boot)
+
+Most `@Enable…` annotations come from the Spring Framework and its sister projects. Transactions, async, scheduling, caching and MVC are in the Framework. Security, Retry, Data JPA and Kafka are separate Spring projects, and Feign comes from Spring Cloud.
+
+Without Boot, **you** add each dependency and declare the supporting beans. These examples use the Spring 6.2 line and Java 17+.
+
+<details>
+<summary><strong>Q8. How do <code>@EnableAsync</code>, <code>@EnableScheduling</code> and <code>@EnableCaching</code> work?</strong></summary>
+
+### Question
+Which annotations need only `spring-context`?
+
+### Answer
+All three. Caching also needs a `CacheManager` bean.
+
+````codetrove-samelanguage
+
+```java [file:EnableCoreDemo.java]
+import java.util.concurrent.CompletableFuture;
+
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+
+public class EnableCoreDemo {
+
+    @Configuration
+    @EnableAsync
+    @EnableScheduling
+    @EnableCaching
+    static class Config {
+        @Bean CacheManager cacheManager() { return new ConcurrentMapCacheManager("cars"); }
+        @Bean Worker worker() { return new Worker(); }
+    }
+
+    public static class Worker {
+        @Async
+        public CompletableFuture<String> threadName() {
+            return CompletableFuture.completedFuture(Thread.currentThread().getName());
+        }
+
+        @Scheduled(fixedDelay = 500)
+        public void tick() { System.out.println("tick"); }
+
+        @Cacheable("cars")
+        public String find(long id) {
+            System.out.println("loading car " + id);
+            return "car-" + id;
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        try (var ctx = new AnnotationConfigApplicationContext(Config.class)) {
+            Worker w = ctx.getBean(Worker.class);
+            System.out.println("async ran on: " + w.threadName().get());
+            w.find(1);
+            w.find(1);          // cached: "loading" prints once
+            Thread.sleep(1200); // let the scheduler tick
+        }
+    }
+}
+```
+
+````
+
+For a daily 06:00 job use `@Scheduled(cron = "0 0 6 * * *")`.
+
+</details>
+
+<details>
+<summary><strong>Q9. How do I enable <code>@Transactional</code>?</strong></summary>
+
+### Question
+What does plain Spring need besides the annotation?
+
+### Answer
+A `DataSource` and a transaction manager. Add `spring-jdbc` and `com.h2database:h2`.
+
+````codetrove-samelanguage
+
+```java [file:EnableTxDemo.java]
+import javax.sql.DataSource;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Transactional;
+
+public class EnableTxDemo {
+
+    @Configuration
+    @EnableTransactionManagement
+    static class Config {
+        @Bean DataSource dataSource() {
+            return new EmbeddedDatabaseBuilder().setType(EmbeddedDatabaseType.H2).build();
+        }
+        @Bean PlatformTransactionManager transactionManager(DataSource ds) {
+            return new DataSourceTransactionManager(ds);
+        }
+        @Bean JdbcTemplate jdbc(DataSource ds) { return new JdbcTemplate(ds); }
+        @Bean Accounts accounts(JdbcTemplate jdbc) { return new Accounts(jdbc); }
+    }
+
+    public static class Accounts {
+        private final JdbcTemplate jdbc;
+        Accounts(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+        @Transactional
+        public void insertThenFail() {
+            jdbc.update("insert into account values (1)");
+            throw new IllegalStateException("boom");
+        }
+    }
+
+    public static void main(String[] args) {
+        try (var ctx = new AnnotationConfigApplicationContext(Config.class)) {
+            JdbcTemplate jdbc = ctx.getBean(JdbcTemplate.class);
+            jdbc.execute("create table account(id int)");
+            try {
+                ctx.getBean(Accounts.class).insertThenFail();
+            } catch (IllegalStateException expected) {
+                System.out.println("rolled back");
+            }
+            System.out.println(jdbc.queryForObject("select count(*) from account", Integer.class)); // 0
+        }
+    }
+}
+```
+
+````
+
+</details>
+
+<details>
+<summary><strong>Q10. How do I enable retry?</strong></summary>
+
+### Question
+What enables `@Retryable`?
+
+### Answer
+`@EnableRetry`, with `org.springframework.retry:spring-retry` (2.0.x) and `org.springframework:spring-aspects`.
+
+````codetrove-samelanguage
+
+```java [file:EnableRetryDemo.java]
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.retry.annotation.Retryable;
+
+public class EnableRetryDemo {
+
+    @Configuration
+    @EnableRetry
+    static class Config {
+        @Bean Client client() { return new Client(); }
+    }
+
+    public static class Client {
+        private int calls;
+
+        @Retryable(retryFor = IllegalStateException.class, maxAttempts = 3,
+                   backoff = @Backoff(delay = 200))
+        public String call() {
+            if (++calls < 3) throw new IllegalStateException("fail " + calls);
+            return "ok on attempt " + calls;
+        }
+    }
+
+    public static void main(String[] args) {
+        try (var ctx = new AnnotationConfigApplicationContext(Config.class)) {
+            System.out.println(ctx.getBean(Client.class).call()); // ok on attempt 3
+        }
+    }
+}
+```
+
+````
+
+</details>
+
+<details>
+<summary><strong>Q11. How do I enable MVC and web security?</strong></summary>
+
+### Question
+How are they started in a WAR without Boot?
+
+### Answer
+Add `spring-webmvc`, `spring-security-web`, `spring-security-config` (6.x) and the Servlet API (`provided`). Deploy to a servlet container such as Tomcat 10.1.
+
+````codetrove-samelanguage
+
+```java [file:WebConfig.java]
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+
+@Configuration
+@EnableWebMvc
+public class WebConfig { }
+```
+
+```java [file:SecurityConfig.java]
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(a -> a.anyRequest().authenticated())
+            .httpBasic(Customizer.withDefaults());
+        return http.build();
+    }
+
+    @Bean
+    UserDetailsService users() {   // demo only: plain-text password
+        return new InMemoryUserDetailsManager(
+                User.withUsername("demo").password("{noop}demo").roles("USER").build());
+    }
+}
+```
+
+```java [file:WebInit.java]
+import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
+
+public class WebInit extends AbstractAnnotationConfigDispatcherServletInitializer {
+    @Override protected Class<?>[] getRootConfigClasses() { return new Class<?>[] { SecurityConfig.class }; }
+    @Override protected Class<?>[] getServletConfigClasses() { return new Class<?>[] { WebConfig.class }; }
+    @Override protected String[] getServletMappings() { return new String[] { "/" }; }
+}
+```
+
+```java [file:SecurityInit.java]
+import org.springframework.security.web.context.AbstractSecurityWebApplicationInitializer;
+
+/** Registers the Spring Security filter chain with the servlet container. */
+public class SecurityInit extends AbstractSecurityWebApplicationInitializer { }
+```
+
+````
+
+</details>
+
+<details>
+<summary><strong>Q12. How do I enable Spring Data JPA?</strong></summary>
+
+### Question
+What must be declared by hand?
+
+### Answer
+`@EnableJpaRepositories`, an `entityManagerFactory` and a `transactionManager`. Add `spring-data-jpa` (3.5.x), `hibernate-core` (6.6.x) and `h2`.
+
+````codetrove-samelanguage
+
+```java [file:JpaConfig.java]
+import javax.sql.DataSource;
+import jakarta.persistence.EntityManagerFactory;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+@Configuration
+@EnableTransactionManagement
+@EnableJpaRepositories("demo.repo")
+public class JpaConfig {
+
+    @Bean
+    DataSource dataSource() {
+        return new EmbeddedDatabaseBuilder().setType(EmbeddedDatabaseType.H2).build();
+    }
+
+    @Bean
+    LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource ds) {
+        var factory = new LocalContainerEntityManagerFactoryBean();
+        factory.setDataSource(ds);
+        factory.setPackagesToScan("demo.entity");
+        var vendor = new HibernateJpaVendorAdapter();
+        vendor.setGenerateDdl(true);
+        factory.setJpaVendorAdapter(vendor);
+        return factory;
+    }
+
+    @Bean
+    PlatformTransactionManager transactionManager(EntityManagerFactory emf) {
+        return new JpaTransactionManager(emf);
+    }
+}
+```
+
+````
+
+</details>
+
+<details>
+<summary><strong>Q13. How do I enable Kafka listeners?</strong></summary>
+
+### Question
+What does `@EnableKafka` need?
+
+### Answer
+`spring-kafka` (3.3.x), a listener container factory and a running broker.
+
+````codetrove-samelanguage
+
+```java [file:KafkaConfig.java]
+import java.util.Map;
+
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.annotation.EnableKafka;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
+import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+
+@Configuration
+@EnableKafka
+public class KafkaConfig {
+
+    @Bean
+    ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory() {
+        var factory = new ConcurrentKafkaListenerContainerFactory<String, String>();
+        factory.setConsumerFactory(new DefaultKafkaConsumerFactory<>(Map.of(
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092",
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)));
+        return factory;
+    }
+
+    @KafkaListener(topics = "orders", groupId = "billing")
+    void on(String message) { System.out.println("received " + message); }
+}
+```
+
+````
+
+</details>
+
 ---
 
 ## Interview points
@@ -750,3 +1122,6 @@ Tip: set `logging.level.org.springframework.beans=TRACE` to see "Creating shared
 - Spring singleton: **one per container per bean definition**, enforced by the registry. A second `ApplicationContext` creates a second instance, and `new` bypasses it.
 - Spring's singleton cache is a map of bean name to instance, plus two extra caches for beans still being created.
 - Spring singletons are shared, so keep them stateless. Use `prototype` (or request/session scope) for stateful beans.
+- An `@Enable…` annotation registers the infrastructure behind a feature. You still supply beans such as a `CacheManager` or a transaction manager.
+- With default proxying, `@Transactional`, `@Async`, `@Cacheable` and `@Retryable` are skipped on calls within the same class.
+- `@EnableFeignClients` is left out: it belongs to Spring Cloud OpenFeign, which is designed to run with Spring Boot.
